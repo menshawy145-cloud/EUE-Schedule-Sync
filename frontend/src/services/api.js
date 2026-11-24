@@ -39,6 +39,9 @@ async function request(endpoint, options = {}) {
     if (err.name === 'AbortError') {
       throw new Error('Network request timed out. Please check your connection and try again.');
     }
+    if (err.message === 'Failed to fetch' || err.message?.toLowerCase().includes('networkerror')) {
+      throw new Error('Unable to reach the server. Please check your internet connection or try again in a few seconds.');
+    }
     throw err;
   }
 }
