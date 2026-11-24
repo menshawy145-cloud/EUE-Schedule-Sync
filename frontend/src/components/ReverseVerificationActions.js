@@ -39,7 +39,7 @@ export const ReverseVerificationActions = ({
   mailtoUrl,
   onVerify,
   loading = false,
-  actionLabel = "📨 I've sent it — Complete Verification",
+  actionLabel = "I've sent it — Complete Verification",
   errorMessage = '',
 }) => {
   const [copyFeedback, setCopyFeedback] = useState('');
@@ -167,7 +167,7 @@ export const ReverseVerificationActions = ({
           accessibilityLabel="Open Outlook Web in a new tab with the email already filled in"
         >
           <Text style={styles.primaryOutlookBtnText}>
-            🌐 Open Outlook on Web
+            Open Outlook on Web
           </Text>
         </TouchableOpacity>
 
@@ -181,7 +181,7 @@ export const ReverseVerificationActions = ({
             accessibilityLabel="Open native Outlook app or default email app"
           >
             <Text style={styles.openMailAppBtnText}>
-              📱 Open in Outlook / Mail App
+              Open in Outlook / Mail App
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -194,7 +194,7 @@ export const ReverseVerificationActions = ({
           accessibilityRole="button"
           accessibilityLabel="Copy target email address and verification code to clipboard"
         >
-          <Text style={styles.copyBtnText}>📋 Copy Email & Code</Text>
+          <Text style={styles.copyBtnText}>Copy Email & Code</Text>
         </TouchableOpacity>
       </View>
 
@@ -244,17 +244,17 @@ export const ReverseVerificationActions = ({
       {hasOpenedCompose && (
         <View style={styles.statusBox}>
           <Text style={styles.statusBoxText}>
-            ℹ️ <Text style={{ fontWeight: '700' }}>Step 1:</Text> Send the email from your exact university Outlook address.
+            <Text style={{ fontWeight: '700' }}>Step 1:</Text> Send the email from your exact university Outlook address.
           </Text>
           <Text style={[styles.statusBoxText, { marginTop: 4 }]}>
-            ℹ️ <Text style={{ fontWeight: '700' }}>Step 2:</Text> University outbound routing takes 15–30 seconds. Return here and tap below:
+            <Text style={{ fontWeight: '700' }}>Step 2:</Text> University outbound routing takes 15–30 seconds. Return here and tap below:
           </Text>
         </View>
       )}
 
       {errorMessage ? (
         <View style={styles.errorBanner}>
-          <Text style={styles.errorBannerText}>⚠️ {errorMessage}</Text>
+          <Text style={styles.errorBannerText}>{errorMessage}</Text>
         </View>
       ) : null}
 
@@ -270,7 +270,7 @@ export const ReverseVerificationActions = ({
         {loading ? (
           <ActivityIndicator color="#fff" size="small" />
         ) : verifyCooldown > 0 ? (
-          <Text style={styles.verifySubmitBtnText}>⏳ Please wait {verifyCooldown}s before checking again...</Text>
+          <Text style={styles.verifySubmitBtnText}>Please wait {verifyCooldown}s before checking again...</Text>
         ) : (
           <Text style={styles.verifySubmitBtnText}>{actionLabel}</Text>
         )}

@@ -46,12 +46,12 @@ export const FriendCard = ({ friend, onViewSchedule, onMessage }) => {
           {/* Campus GPS Verification Badge */}
           {friend.at_campus_gps === true && (
             <View style={styles.gpsBadgeAtEue}>
-              <Text style={styles.gpsBadgeTextAtEue}>📍 At EUE</Text>
+              <Text style={styles.gpsBadgeTextAtEue}>At EUE</Text>
             </View>
           )}
           {friend.at_campus_gps === false && (
             <View style={styles.gpsBadgeAway}>
-              <Text style={styles.gpsBadgeTextAway}>📍 Away from EUE</Text>
+              <Text style={styles.gpsBadgeTextAway}>Away from EUE</Text>
             </View>
           )}
         </View>
@@ -66,7 +66,7 @@ export const FriendCard = ({ friend, onViewSchedule, onMessage }) => {
             onPress={() => onMessage(friend)}
             accessibilityLabel={`Message ${friend.full_name}`}
           >
-            <Text style={styles.messageBtnText}>💬 Message</Text>
+            <Text style={styles.messageBtnText}>Message</Text>
           </TouchableOpacity>
         )}
         {onViewSchedule && (

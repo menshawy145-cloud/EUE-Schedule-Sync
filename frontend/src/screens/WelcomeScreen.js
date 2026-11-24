@@ -31,7 +31,7 @@ export const WelcomeScreen = () => {
             <View style={styles.logoBadge}>
               <Text style={styles.logoText}>EUE</Text>
             </View>
-            <Text style={styles.welcomeTag}>🎉 ACCOUNT VERIFIED & READY</Text>
+            <Text style={styles.welcomeTag}>ACCOUNT VERIFIED & READY</Text>
             <Text style={styles.title}>
               Welcome to EUE,{'\n'}
               <Text style={styles.titleHighlight}>{user?.full_name || 'Student'}!</Text>
@@ -55,7 +55,7 @@ export const WelcomeScreen = () => {
             {/* Feature Card 1 */}
             <View style={styles.featureItem}>
               <View style={[styles.iconBox, { backgroundColor: '#EFF6FF', borderColor: '#BFDBFE' }]}>
-                <Text style={styles.iconText}>📸</Text>
+                <Text style={[styles.iconText, { color: '#2563EB', fontWeight: '800' }]}>1</Text>
               </View>
               <View style={styles.featureBody}>
                 <Text style={styles.featureTitle}>Auto-Fill Your Timetable</Text>
@@ -68,7 +68,7 @@ export const WelcomeScreen = () => {
             {/* Feature Card 2 */}
             <View style={styles.featureItem}>
               <View style={[styles.iconBox, { backgroundColor: '#F5F3FF', borderColor: '#DDD6FE' }]}>
-                <Text style={styles.iconText}>👥</Text>
+                <Text style={[styles.iconText, { color: '#7C3AED', fontWeight: '800' }]}>2</Text>
               </View>
               <View style={styles.featureBody}>
                 <Text style={styles.featureTitle}>Sync With Friends</Text>
@@ -81,7 +81,7 @@ export const WelcomeScreen = () => {
             {/* Feature Card 3 */}
             <View style={styles.featureItem}>
               <View style={[styles.iconBox, { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' }]}>
-                <Text style={styles.iconText}>🟢</Text>
+                <Text style={[styles.iconText, { color: '#059669', fontWeight: '800' }]}>3</Text>
               </View>
               <View style={styles.featureBody}>
                 <Text style={styles.featureTitle}>See Who's Free on Campus</Text>
@@ -98,7 +98,7 @@ export const WelcomeScreen = () => {
                 onPress={handleUploadTimetable}
                 activeOpacity={0.85}
               >
-                <Text style={styles.primaryBtnText}>📸 Upload My Timetable Now</Text>
+                <Text style={styles.primaryBtnText}>Upload My Timetable Now</Text>
               </TouchableOpacity>
 
               <TouchableOpacity

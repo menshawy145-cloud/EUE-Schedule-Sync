@@ -109,7 +109,7 @@ export const RegisterScreen = ({ navigation }) => {
         <View style={styles.formCard}>
           {errorMessage ? (
             <View style={styles.errorBox}>
-              <Text style={styles.errorText}>⚠️ {errorMessage}</Text>
+              <Text style={styles.errorText}>{errorMessage}</Text>
             </View>
           ) : null}
 
@@ -183,7 +183,7 @@ export const RegisterScreen = ({ navigation }) => {
               onPress={() => setShowRegisterPassword((prev) => !prev)}
               accessibilityLabel={showRegisterPassword ? 'Hide password' : 'Show password'}
             >
-              <Text style={styles.passwordToggleText}>{showRegisterPassword ? '🙈 Hide' : '👁 Show'}</Text>
+              <Text style={styles.passwordToggleText}>{showRegisterPassword ? 'Hide' : 'Show'}</Text>
             </TouchableOpacity>
           </View>
 
@@ -203,7 +203,7 @@ export const RegisterScreen = ({ navigation }) => {
               onPress={() => setShowRegisterConfirmPassword((prev) => !prev)}
               accessibilityLabel={showRegisterConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
             >
-              <Text style={styles.passwordToggleText}>{showRegisterConfirmPassword ? '🙈 Hide' : '👁 Show'}</Text>
+              <Text style={styles.passwordToggleText}>{showRegisterConfirmPassword ? 'Hide' : 'Show'}</Text>
             </TouchableOpacity>
           </View>
 
@@ -211,7 +211,7 @@ export const RegisterScreen = ({ navigation }) => {
             {loading ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.createAccountBtnText}>🚀 Create Account</Text>
+              <Text style={styles.createAccountBtnText}>Create Account</Text>
             )}
           </TouchableOpacity>
 

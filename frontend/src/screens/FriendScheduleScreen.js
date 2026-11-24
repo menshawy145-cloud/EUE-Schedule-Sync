@@ -100,27 +100,27 @@ export const FriendScheduleScreen = ({ route, navigation }) => {
         {/* Mutual Free Time or Not Coming Notice */}
         {!isMeComingOnDay ? (
           <View style={styles.notComingCard}>
-            <Text style={styles.notComingTitle}>🏠 No Mutual Campus Time on {selectedDay}</Text>
+            <Text style={styles.notComingTitle}>No Mutual Campus Time on {selectedDay}</Text>
             <Text style={styles.notComingSubtitle}>
               You have no classes on {selectedDay}, so you won't be at the university.
             </Text>
           </View>
         ) : !isFriendComingOnDay ? (
           <View style={styles.notComingCard}>
-            <Text style={styles.notComingTitle}>🏠 Not Coming to Campus on {selectedDay}</Text>
+            <Text style={styles.notComingTitle}>Not Coming to Campus on {selectedDay}</Text>
             <Text style={styles.notComingSubtitle}>
               {friendName} has no active classes on {selectedDay}.
             </Text>
           </View>
         ) : (
           <View style={styles.overlapCard}>
-            <Text style={styles.overlapTitle}>✨ Mutual Free Times on {selectedDay}</Text>
+            <Text style={styles.overlapTitle}>Mutual Free Times on {selectedDay}</Text>
             {dayOverlapSlots.length === 0 ? (
               <Text style={styles.overlapEmpty}>No common free windows found on this day.</Text>
             ) : (
               dayOverlapSlots.map((slot, idx) => (
                 <View key={idx} style={styles.freeSlotBadge}>
-                  <Text style={styles.freeSlotDot}>🟢</Text>
+                  <View style={styles.freeSlotDot} />
                   <Text style={styles.freeSlotText}>
                     {formatTime12h(slot.start_time)} to {formatTime12h(slot.end_time)} ({slot.duration_minutes} mins free together)
                   </Text>
@@ -134,7 +134,7 @@ export const FriendScheduleScreen = ({ route, navigation }) => {
         <Text style={styles.sectionTitle}>{friendName}'s Classes on {selectedDay}</Text>
         {dayCourses.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyText}>🏠 {friendName} has no classes on {selectedDay} — Not coming to campus.</Text>
+            <Text style={styles.emptyText}>{friendName} has no classes on {selectedDay} — Not coming to campus.</Text>
           </View>
         ) : (
           dayCourses.map((c) => (
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
   overlapTitle: { fontSize: 14, fontWeight: '700', color: '#065F46', marginBottom: spacing.xs },
   overlapEmpty: { fontSize: 12, color: '#065F46', marginTop: 2 },
   freeSlotBadge: { flexDirection: 'row', alignItems: 'center', marginVertical: 3 },
-  freeSlotDot: { fontSize: 10, marginRight: 6 },
+  freeSlotDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#10B981', marginRight: 8 },
   freeSlotText: { fontSize: 13, fontWeight: '600', color: '#047857' },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.textPrimary, marginBottom: spacing.sm },
   emptyCard: { backgroundColor: colors.card, borderRadius: 12, padding: spacing.lg, alignItems: 'center', borderWidth: 1, borderColor: colors.border },

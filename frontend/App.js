@@ -180,7 +180,7 @@ function MaintenanceScreen() {
     <View style={maintenanceStyles.container}>
       <View style={maintenanceStyles.card}>
         <View style={maintenanceStyles.badge}>
-          <Text style={maintenanceStyles.badgeText}>🚧 UNDER MAINTENANCE</Text>
+          <Text style={maintenanceStyles.badgeText}>UNDER MAINTENANCE</Text>
         </View>
         <Text style={maintenanceStyles.logo}>EUE</Text>
         <Text style={maintenanceStyles.title}>Schedule Sync</Text>
@@ -195,7 +195,7 @@ function MaintenanceScreen() {
         </Text>
 
         <Text style={maintenanceStyles.note}>
-          Student registration and schedule sync are temporarily paused. Thank you for your patience — we will be live soon! 🚀
+          Student registration and schedule sync are temporarily paused. Thank you for your patience — we will be live soon.
         </Text>
 
         <View style={maintenanceStyles.footer}>
@@ -238,7 +238,6 @@ class ErrorBoundary extends Component {
       return (
         <View style={errorStyles.container}>
           <View style={errorStyles.card}>
-            <Text style={errorStyles.icon}>⚠️</Text>
             <Text style={errorStyles.title}>Something went wrong</Text>
             <Text style={errorStyles.subtitle}>
               An unexpected display error occurred. You can safely reload the page to return to the sign in screen.
@@ -253,7 +252,7 @@ class ErrorBoundary extends Component {
               onPress={this.handleReload}
               accessibilityLabel="Reload Application"
             >
-              <Text style={errorStyles.buttonText}>🔄 Reload App</Text>
+              <Text style={errorStyles.buttonText}>Reload App</Text>
             </TouchableOpacity>
           </View>
         </View>

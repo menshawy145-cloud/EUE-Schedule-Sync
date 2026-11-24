@@ -9,7 +9,7 @@ export const InviteFriendsBanner = ({ style }) => {
   if (dismissed) return null;
 
   const appUrl = 'https://eue-psi.vercel.app';
-  const inviteMessage = `Hey! Join me on the EUE Campus App (https://eue-psi.vercel.app). Make sure to upload your timetable (photo/PDF) and add me by Student ID so we can see when we're both free on campus! 📸👥`;
+  const inviteMessage = `Hey! Join me on the EUE Campus App (https://eue-psi.vercel.app). Make sure to upload your timetable (photo/PDF) and add me by Student ID so we can see when we're both free on campus!`;
 
   const handleCopy = async () => {
     try {
@@ -46,7 +46,7 @@ export const InviteFriendsBanner = ({ style }) => {
   return (
     <View style={[styles.card, style]}>
       <View style={styles.headerRow}>
-        <Text style={styles.title}>📣 Spread the Word at EUE!</Text>
+        <Text style={styles.title}>Spread the Word at EUE!</Text>
         <TouchableOpacity
           onPress={() => setDismissed(true)}
           style={styles.closeBtn}
@@ -67,7 +67,7 @@ export const InviteFriendsBanner = ({ style }) => {
 
       <View style={styles.stepsBox}>
         <Text style={styles.stepsText}>
-          💡 <Text style={styles.stepsBold}>Quick reminder:</Text> 📸 Upload your timetable (photo or PDF) in the <Text style={styles.stepsBold}>Schedule</Text> tab & 👥 Add friends by their 8-digit <Text style={styles.stepsBold}>Student ID</Text>!
+          <Text style={styles.stepsBold}>Quick reminder:</Text> Upload your timetable (photo or PDF) in the <Text style={styles.stepsBold}>Schedule</Text> tab & Add friends by their 8-digit <Text style={styles.stepsBold}>Student ID</Text>!
         </Text>
       </View>
 
@@ -78,7 +78,7 @@ export const InviteFriendsBanner = ({ style }) => {
           activeOpacity={0.8}
         >
           <Text style={[styles.copyBtnText, copied && styles.copyBtnTextSuccess]}>
-            {copied ? '✓ Copied!' : '🔗 Copy Invite Link'}
+            {copied ? '✓ Copied!' : 'Copy Invite Link'}
           </Text>
         </TouchableOpacity>
 
@@ -87,7 +87,7 @@ export const InviteFriendsBanner = ({ style }) => {
           onPress={handleWhatsApp}
           activeOpacity={0.8}
         >
-          <Text style={styles.waBtnText}>💬 Share on WhatsApp</Text>
+          <Text style={styles.waBtnText}>Share on WhatsApp</Text>
         </TouchableOpacity>
       </View>
     </View>

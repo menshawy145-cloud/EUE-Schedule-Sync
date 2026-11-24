@@ -206,7 +206,7 @@ export const FriendsScreen = ({ navigation }) => {
                 {loading ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
-                  <Text style={styles.refreshBtnText}>🔄 Refresh</Text>
+                  <Text style={styles.refreshBtnText}>Refresh</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -220,7 +220,7 @@ export const FriendsScreen = ({ navigation }) => {
                 }}
               >
                 <Text style={[styles.groupToggleText, isGroupMode && styles.groupToggleTextActive]}>
-                  {isGroupMode ? '✕ Cancel Selection' : '👥 Group Free Time'}
+                  {isGroupMode ? '✕ Cancel Selection' : 'Group Free Time'}
                 </Text>
               </TouchableOpacity>
             )}
@@ -228,7 +228,7 @@ export const FriendsScreen = ({ navigation }) => {
 
           {isGroupMode && (
             <View style={styles.groupInstructionCard}>
-              <Text style={styles.groupInstructionTitle}>👥 Group Campus Overlap Mode</Text>
+              <Text style={styles.groupInstructionTitle}>Group Campus Overlap Mode</Text>
               <Text style={styles.groupInstructionText}>
                 Check 2 or more friends below to find all campus windows when the entire group is free together (only on days where everyone has classes).
               </Text>
@@ -268,7 +268,7 @@ export const FriendsScreen = ({ navigation }) => {
                       onPress={() => navigation.navigate('Chat', { friendId: friend.id, friendName: friend.full_name, studentId: friend.student_id })}
                       accessibilityLabel={`Message ${friend.full_name}`}
                     >
-                      <Text style={styles.chatBtnText}>💬 Chat</Text>
+                      <Text style={styles.chatBtnText}>Chat</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.viewScheduleBtn}
@@ -295,7 +295,7 @@ export const FriendsScreen = ({ navigation }) => {
         <View style={styles.floatingActionBar}>
           <TouchableOpacity style={styles.floatingActionBtn} onPress={handleFindGroupFreeTime}>
             <Text style={styles.floatingActionBtnText}>
-              👥 Find Group Free Time ({selectedFriendIds.length} Friends)
+              Find Group Free Time ({selectedFriendIds.length} Friends)
             </Text>
           </TouchableOpacity>
         </View>
@@ -312,7 +312,7 @@ export const FriendsScreen = ({ navigation }) => {
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <View>
-                <Text style={styles.modalTitle}>👥 Group Free Time</Text>
+                <Text style={styles.modalTitle}>Group Free Time</Text>
                 <Text style={styles.modalSubtitle}>
                   You + {selectedFriendIds.length} Friends
                 </Text>
@@ -329,14 +329,13 @@ export const FriendsScreen = ({ navigation }) => {
               </View>
             ) : groupError ? (
               <View style={styles.modalErrorBox}>
-                <Text style={styles.modalErrorText}>⚠️ {groupError}</Text>
+                <Text style={styles.modalErrorText}>{groupError}</Text>
                 <TouchableOpacity style={styles.modalRetryBtn} onPress={handleFindGroupFreeTime}>
                   <Text style={styles.modalRetryBtnText}>Retry</Text>
                 </TouchableOpacity>
               </View>
             ) : groupSlots.length === 0 ? (
               <View style={styles.modalEmptyBox}>
-                <Text style={styles.modalEmptyIcon}>⏳</Text>
                 <Text style={styles.modalEmptyTitle}>No Mutual Campus Free Time</Text>
                 <Text style={styles.modalEmptyText}>
                   We found no free time windows (30+ minutes) between 08:30 and 18:00 where every member of the group has active classes on campus at the same time.
@@ -349,7 +348,7 @@ export const FriendsScreen = ({ navigation }) => {
               <ScrollView style={styles.modalScroll}>
                 <View style={styles.campusRuleBanner}>
                   <Text style={styles.campusRuleText}>
-                    ✨ Only showing days when everyone in this group is coming to campus.
+                    Only showing days when everyone in this group is coming to campus.
                   </Text>
                 </View>
                 {groupSlots.map((slot, index) => (

@@ -157,7 +157,7 @@ export const ChatScreen = ({ route, navigation }) => {
               {friendName || 'Friend'}
             </Text>
             <Text style={styles.headerSubtitle}>
-              {studentId ? `ID: #${studentId} • ` : ''}🔒 Encrypted Chat
+              {studentId ? `ID: #${studentId} • ` : ''}Encrypted Chat
             </Text>
           </View>
 
@@ -175,7 +175,7 @@ export const ChatScreen = ({ route, navigation }) => {
           </View>
         ) : errorMessage ? (
           <View style={styles.centerContainer}>
-            <Text style={styles.errorText}>⚠️ {errorMessage}</Text>
+            <Text style={styles.errorText}>{errorMessage}</Text>
             <TouchableOpacity style={styles.retryBtn} onPress={() => fetchMessages(true)}>
               <Text style={styles.retryBtnText}>Retry</Text>
             </TouchableOpacity>
@@ -191,7 +191,6 @@ export const ChatScreen = ({ route, navigation }) => {
             onLayout={() => flatListRef.current?.scrollToEnd({ animated: false })}
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
-                <Text style={styles.emptyIcon}>💬</Text>
                 <Text style={styles.emptyTitle}>Direct Chat with {friendName}</Text>
                 <Text style={styles.emptySubtitle}>
                   Say hello! Messages are private, encrypted, and visible only to verified accepted friends.

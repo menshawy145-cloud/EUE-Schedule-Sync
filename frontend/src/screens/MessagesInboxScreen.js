@@ -121,7 +121,7 @@ export const MessagesInboxScreen = ({ navigation }) => {
           <View style={styles.subHeader}>
             <Text style={styles.studentIdBadge}>#{item.student_id}</Text>
             <View style={styles.encryptedTag}>
-              <Text style={styles.encryptedTagText}>🔒 Encrypted Chat</Text>
+              <Text style={styles.encryptedTagText}>Encrypted Chat</Text>
             </View>
           </View>
 
@@ -131,7 +131,7 @@ export const MessagesInboxScreen = ({ navigation }) => {
                 ? hasUnread
                   ? `${item.unread_count} new message${item.unread_count > 1 ? 's' : ''}`
                   : 'Encrypted message'
-                : 'No messages yet — tap to say hello 👋'}
+                : 'No messages yet — tap to say hello'}
             </Text>
             {hasUnread && (
               <View style={styles.unreadBadge}>
@@ -153,7 +153,7 @@ export const MessagesInboxScreen = ({ navigation }) => {
         <View style={styles.headerBar}>
           <View>
             <Text style={styles.screenTitle}>Direct Messages</Text>
-            <Text style={styles.screenSubtitle}>🔒 Private & Encrypted with Accepted Friends</Text>
+            <Text style={styles.screenSubtitle}>Private & Encrypted with Accepted Friends</Text>
           </View>
           <TouchableOpacity
             style={styles.refreshBtn}
@@ -161,7 +161,7 @@ export const MessagesInboxScreen = ({ navigation }) => {
             disabled={refreshing || loading}
             accessibilityLabel="Refresh messages"
           >
-            <Text style={styles.refreshBtnText}>🔄 Refresh</Text>
+            <Text style={styles.refreshBtnText}>Refresh</Text>
           </TouchableOpacity>
         </View>
 
@@ -172,7 +172,7 @@ export const MessagesInboxScreen = ({ navigation }) => {
           </View>
         ) : errorMessage ? (
           <View style={styles.centerContainer}>
-            <Text style={styles.errorText}>⚠️ {errorMessage}</Text>
+            <Text style={styles.errorText}>{errorMessage}</Text>
             <TouchableOpacity style={styles.retryBtn} onPress={() => fetchConversations(false)}>
               <Text style={styles.retryBtnText}>Retry</Text>
             </TouchableOpacity>
@@ -192,7 +192,6 @@ export const MessagesInboxScreen = ({ navigation }) => {
             }
             ListEmptyComponent={
               <View style={styles.emptyContainer}>
-                <Text style={styles.emptyIcon}>💬</Text>
                 <Text style={styles.emptyTitle}>No Conversations Yet</Text>
                 <Text style={styles.emptySubtitle}>
                   You can chat directly with your accepted friends. Head over to the Friends tab to connect with classmates!
@@ -201,7 +200,7 @@ export const MessagesInboxScreen = ({ navigation }) => {
                   style={styles.goToFriendsBtn}
                   onPress={() => navigation.navigate('Friends')}
                 >
-                  <Text style={styles.goToFriendsBtnText}>👥 Find Classmates</Text>
+                  <Text style={styles.goToFriendsBtnText}>Find Classmates</Text>
                 </TouchableOpacity>
               </View>
             }

@@ -113,7 +113,7 @@ export const ScheduleScreen = () => {
       const courses = await api.schedules.uploadTimetableImage(file);
       if (Array.isArray(courses) && courses.length > 0) {
         setDetectedCourses(courses);
-        setScanStatusText(`✅ Successfully read ${courses.length} courses! Review and edit any field below before saving.`);
+        setScanStatusText(`Successfully read ${courses.length} courses! Review and edit any field below before saving.`);
       } else {
         setDetectedCourses([]);
         setScanStatusText("We couldn't read this file clearly. Please upload a clearer photo (well-lit, straight, not blurry) or upload the original PDF file directly.");
@@ -222,7 +222,7 @@ export const ScheduleScreen = () => {
       {/* Top Action Bar */}
       <View style={styles.topBar}>
         <TouchableOpacity style={styles.scanBtn} onPress={handlePickTimetableFile} accessibilityLabel="Upload Timetable">
-          <Text style={styles.scanBtnText}>📸 Upload Timetable</Text>
+          <Text style={styles.scanBtnText}>Upload Timetable</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.addBtn} onPress={() => setModalVisible(true)} accessibilityLabel="Add Course">
           <Text style={styles.addBtnText}>+ Add Course</Text>
@@ -236,7 +236,7 @@ export const ScheduleScreen = () => {
           {loading ? (
             <ActivityIndicator size="small" color="#fff" />
           ) : (
-            <Text style={styles.refreshBtnText}>🔄 Refresh</Text>
+            <Text style={styles.refreshBtnText}>Refresh</Text>
           )}
         </TouchableOpacity>
         <TouchableOpacity style={styles.clearBtn} onPress={handleClearAll} accessibilityLabel="Reset All">
@@ -268,9 +268,9 @@ export const ScheduleScreen = () => {
           <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
         ) : schedules.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyTitle}>🏠 No classes on {selectedDay} (Not coming to campus / Day Off)</Text>
+            <Text style={styles.emptyTitle}>No classes on {selectedDay} (Not coming to campus / Day Off)</Text>
             <Text style={styles.emptySubtitle}>
-              Click "📸 Upload Timetable (Photo / PDF)" to select your schedule image or PDF. Please upload a clear, well-lit photo or the original PDF file of your timetable.
+              Click "Upload Timetable (Photo / PDF)" to select your schedule image or PDF. Please upload a clear, well-lit photo or the original PDF file of your timetable.
             </Text>
           </View>
         ) : (
@@ -290,7 +290,7 @@ export const ScheduleScreen = () => {
         <View style={styles.modalOverlay}>
           <View style={styles.scanModalContent}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={styles.modalTitle}>📄 Timetable Import</Text>
+              <Text style={styles.modalTitle}>Timetable Import</Text>
               <TouchableOpacity onPress={handlePickTimetableFile} style={styles.reuploadBtn}>
                 <Text style={styles.reuploadBtnText}>Choose Another File</Text>
               </TouchableOpacity>
@@ -298,7 +298,7 @@ export const ScheduleScreen = () => {
 
             {/* Quality Tip Banner */}
             <View style={styles.tipBox}>
-              <Text style={styles.tipText}>💡 Please upload a clear, well-lit photo or the original PDF file of your timetable.</Text>
+              <Text style={styles.tipText}>Please upload a clear, well-lit photo or the original PDF file of your timetable.</Text>
             </View>
 
             {/* Uploaded Image or PDF Preview */}
@@ -313,7 +313,7 @@ export const ScheduleScreen = () => {
             )}
             {isPdf && (
               <View style={styles.pdfBadge}>
-                <Text style={styles.pdfBadgeText}>📄 {selectedFileName || 'PDF Timetable Document'}</Text>
+                <Text style={styles.pdfBadgeText}>{selectedFileName || 'PDF Timetable Document'}</Text>
               </View>
             )}
 

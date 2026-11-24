@@ -183,7 +183,7 @@ export const LoginScreen = ({ navigation }) => {
           {/* Clear Notice For Students Without an Account */}
           <View style={styles.noAccountBanner}>
             <View style={styles.noAccountHeader}>
-              <Text style={styles.noAccountTitle}>👋 Don't have an account yet?</Text>
+              <Text style={styles.noAccountTitle}>Don't have an account yet?</Text>
             </View>
             <Text style={styles.noAccountDesc}>
               If you haven't registered yet, please create an account first with your student email to access your timetable and sync with classmates.
@@ -199,7 +199,7 @@ export const LoginScreen = ({ navigation }) => {
 
           {errorMessage ? (
             <View style={styles.errorBox}>
-              <Text style={styles.errorText}>⚠️ {errorMessage}</Text>
+              <Text style={styles.errorText}>{errorMessage}</Text>
             </View>
           ) : null}
 
@@ -230,7 +230,7 @@ export const LoginScreen = ({ navigation }) => {
               onPress={() => setShowLoginPassword((prev) => !prev)}
               accessibilityLabel={showLoginPassword ? 'Hide password' : 'Show password'}
             >
-              <Text style={styles.passwordToggleText}>{showLoginPassword ? '🙈 Hide' : '👁 Show'}</Text>
+              <Text style={styles.passwordToggleText}>{showLoginPassword ? 'Hide' : 'Show'}</Text>
             </TouchableOpacity>
           </View>
 
@@ -265,7 +265,7 @@ export const LoginScreen = ({ navigation }) => {
             accessibilityLabel="Don't have an account? Sign Up Here"
           >
             <Text style={styles.createAccountPrimaryBtnText}>
-              ✨ Don't have an account? Sign Up Here
+              Don't have an account? Sign Up Here
             </Text>
           </TouchableOpacity>
         </View>
@@ -282,7 +282,7 @@ export const LoginScreen = ({ navigation }) => {
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
               <View>
-                <Text style={styles.modalTitle}>🔑 Reset Password</Text>
+                <Text style={styles.modalTitle}>Reset Password</Text>
                 <Text style={styles.modalSubtitle}>
                   {forgotStep === 1 ? 'Step 1: Enter University Email' : 'Step 2: Enter Verification Code & New Password'}
                 </Text>
@@ -294,13 +294,13 @@ export const LoginScreen = ({ navigation }) => {
 
             {forgotError ? (
               <View style={styles.modalErrorBox}>
-                <Text style={styles.modalErrorText}>⚠️ {forgotError}</Text>
+                <Text style={styles.modalErrorText}>{forgotError}</Text>
               </View>
             ) : null}
 
             {forgotSuccess ? (
               <View style={styles.modalSuccessBox}>
-                <Text style={styles.modalSuccessText}>✅ {forgotSuccess}</Text>
+                <Text style={styles.modalSuccessText}>{forgotSuccess}</Text>
               </View>
             ) : null}
 
@@ -349,7 +349,7 @@ export const LoginScreen = ({ navigation }) => {
                   {forgotLoading ? (
                     <ActivityIndicator color="#fff" />
                   ) : (
-                    <Text style={styles.modalPrimaryBtnText}>✉️ Send Reset Code →</Text>
+                    <Text style={styles.modalPrimaryBtnText}>Send Reset Code →</Text>
                   )}
                 </TouchableOpacity>
               </View>
@@ -357,7 +357,7 @@ export const LoginScreen = ({ navigation }) => {
               <ScrollView style={{ maxHeight: 440 }}>
                 <View style={styles.stepInfoBox}>
                   <Text style={styles.stepInfoText}>
-                    ✉️ We sent a 6-digit reset code to <Text style={{ fontWeight: '700' }}>{buildForgotValidatedEmail()}</Text>. Check your Outlook inbox (and junk/spam folder) and enter it below:
+                    We sent a 6-digit reset code to <Text style={{ fontWeight: '700' }}>{buildForgotValidatedEmail()}</Text>. Check your Outlook inbox (and junk/spam folder) and enter it below:
                   </Text>
                 </View>
 
@@ -389,7 +389,7 @@ export const LoginScreen = ({ navigation }) => {
                     onPress={() => setShowResetPassword((prev) => !prev)}
                     accessibilityLabel={showResetPassword ? 'Hide password' : 'Show password'}
                   >
-                    <Text style={styles.passwordToggleText}>{showResetPassword ? '🙈 Hide' : '👁 Show'}</Text>
+                    <Text style={styles.passwordToggleText}>{showResetPassword ? 'Hide' : 'Show'}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -409,7 +409,7 @@ export const LoginScreen = ({ navigation }) => {
                     onPress={() => setShowResetConfirmPassword((prev) => !prev)}
                     accessibilityLabel={showResetConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                   >
-                    <Text style={styles.passwordToggleText}>{showResetConfirmPassword ? '🙈 Hide' : '👁 Show'}</Text>
+                    <Text style={styles.passwordToggleText}>{showResetConfirmPassword ? 'Hide' : 'Show'}</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -421,7 +421,7 @@ export const LoginScreen = ({ navigation }) => {
                   {forgotLoading ? (
                     <ActivityIndicator color="#fff" />
                   ) : (
-                    <Text style={styles.modalPrimaryBtnText}>🔑 Reset Password</Text>
+                    <Text style={styles.modalPrimaryBtnText}>Reset Password</Text>
                   )}
                 </TouchableOpacity>
 
@@ -430,7 +430,7 @@ export const LoginScreen = ({ navigation }) => {
                   onPress={handleRequestResetCode}
                   disabled={forgotLoading}
                 >
-                  <Text style={styles.resendBtnText}>🔄 Resend Code to University Email</Text>
+                  <Text style={styles.resendBtnText}>Resend Code to University Email</Text>
                 </TouchableOpacity>
 
                 {/* Secondary Fallback: Verify by sending from Outlook */}
@@ -440,7 +440,7 @@ export const LoginScreen = ({ navigation }) => {
                     onPress={() => setShowForgotFallback((prev) => !prev)}
                   >
                     <Text style={styles.fallbackToggleBtnText}>
-                      {showForgotFallback ? '▲ Hide Outlook Fallback' : "✉️ Didn't receive the email? Verify by sending from Outlook instead ▾"}
+                      {showForgotFallback ? 'Hide Outlook Fallback' : "Didn't receive the email? Verify by sending from Outlook instead"}
                     </Text>
                   </TouchableOpacity>
 
@@ -453,7 +453,7 @@ export const LoginScreen = ({ navigation }) => {
                       mailtoUrl={forgotMailto}
                       loading={forgotLoading}
                       onVerify={() => handlePerformReset(true)}
-                      actionLabel="📨 I Sent the Email — Reset Password"
+                      actionLabel="I Sent the Email — Reset Password"
                       errorMessage={forgotError}
                     />
                   )}

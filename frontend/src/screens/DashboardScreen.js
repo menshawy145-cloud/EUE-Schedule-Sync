@@ -87,9 +87,9 @@ export const DashboardScreen = ({ navigation }) => {
         setLocationSharing(false);
         setIsAtCampus(null);
         if (typeof window !== 'undefined' && window.alert) {
-          window.alert('📍 Campus location closed. Your location is no longer visible to friends.');
+          window.alert('Campus location closed. Your location is no longer visible to friends.');
         } else {
-          Alert.alert('📍 Location Closed', 'Your campus location is no longer visible to friends.');
+          Alert.alert('Location Closed', 'Your campus location is no longer visible to friends.');
         }
         fetchDashboard();
       } catch (err) {
@@ -117,8 +117,8 @@ export const DashboardScreen = ({ navigation }) => {
             setLocationSharing(true);
             setIsAtCampus(res.is_at_campus);
             const msg = res.is_at_campus
-              ? '✅ Verified! You are within 1.5 km of the EUE campus. Friends can see you are on campus.'
-              : '📍 Location updated. You are currently away from the EUE campus.';
+              ? 'Verified! You are within 1.5 km of the EUE campus. Friends can see you are on campus.'
+              : 'Location updated. You are currently away from the EUE campus.';
             if (typeof window !== 'undefined' && window.alert) {
               window.alert(msg);
             } else {
@@ -142,7 +142,7 @@ export const DashboardScreen = ({ navigation }) => {
             errText = 'Location request timed out. Please try again.';
           }
           if (typeof window !== 'undefined' && window.alert) {
-            window.alert('📍 Location Notice: ' + errText);
+            window.alert('Location Notice: ' + errText);
           } else {
             Alert.alert('Location Notice', errText);
           }
@@ -233,7 +233,7 @@ export const DashboardScreen = ({ navigation }) => {
             {refreshing ? (
               <ActivityIndicator size="small" color="#fff" />
             ) : (
-              <Text style={styles.refreshBtnText}>🔄 Refresh</Text>
+              <Text style={styles.refreshBtnText}>Refresh</Text>
             )}
           </TouchableOpacity>
         </View>
@@ -243,7 +243,7 @@ export const DashboardScreen = ({ navigation }) => {
       <View style={styles.locationBar}>
         <View style={styles.locationInfo}>
           <Text style={styles.locationTitle}>
-            📍 Campus Location: {locationLoading ? 'Updating...' : locationSharing ? (isAtCampus ? '🟢 At EUE Campus' : '🟠 Away from Campus') : '⚪ Off (Closed)'}
+            Campus Location: {locationLoading ? 'Updating...' : locationSharing ? (isAtCampus ? 'At EUE Campus' : 'Away from Campus') : 'Off (Closed)'}
           </Text>
           <Text style={styles.locationDesc}>
             {locationSharing
@@ -264,7 +264,7 @@ export const DashboardScreen = ({ navigation }) => {
             <ActivityIndicator size="small" color={locationSharing ? '#fff' : colors.primary} />
           ) : (
             <Text style={[styles.locationToggleText, locationSharing ? styles.locationToggleTextActive : styles.locationToggleTextInactive]}>
-              {locationSharing ? '✕ Close / Turn Off' : '📍 Verify Location'}
+              {locationSharing ? 'Close / Turn Off' : 'Verify Location'}
             </Text>
           )}
         </TouchableOpacity>
@@ -281,7 +281,7 @@ export const DashboardScreen = ({ navigation }) => {
             onPress={() => handleTimeModeChange('NOW')}
           >
             <Text style={[styles.timePillText, timeMode === 'NOW' && styles.timePillTextActive]}>
-              🟢 Now
+              Now
             </Text>
           </TouchableOpacity>
 
@@ -290,7 +290,7 @@ export const DashboardScreen = ({ navigation }) => {
             onPress={() => handleTimeModeChange('NEXT_BREAK')}
           >
             <Text style={[styles.timePillText, timeMode === 'NEXT_BREAK' && styles.timePillTextActive]}>
-              ⏭️ Next Break (+90m)
+              Next Break (+90m)
             </Text>
           </TouchableOpacity>
 
@@ -299,7 +299,7 @@ export const DashboardScreen = ({ navigation }) => {
             onPress={() => handleTimeModeChange('TOMORROW')}
           >
             <Text style={[styles.timePillText, timeMode === 'TOMORROW' && styles.timePillTextActive]}>
-              📅 Tomorrow ({tomorrowTime})
+              Tomorrow ({tomorrowTime})
             </Text>
           </TouchableOpacity>
         </View>
@@ -331,13 +331,13 @@ export const DashboardScreen = ({ navigation }) => {
           <Text style={styles.statusBannerTitle}>
             {!myOnCampus
               ? (dashboardData?.my_schedule_today?.length === 0
-                  ? (timeMode === 'TOMORROW' ? '🏠 Tomorrow Day Off — No Classes Scheduled' : '🏠 Day Off — You Have No Classes Today')
+                  ? (timeMode === 'TOMORROW' ? 'Tomorrow Day Off — No Classes Scheduled' : 'Day Off — You Have No Classes Today')
                   : (myStatus?.next_course
-                      ? (timeMode === 'TOMORROW' ? `🏠 Not on Campus Yet Tomorrow (First class at ${formatTime12h(myStatus.next_course.start_time)})` : `🏠 Not on Campus Yet (First class at ${formatTime12h(myStatus.next_course.start_time)})`)
-                      : (timeMode === 'TOMORROW' ? '🏠 Finished Classes for Tomorrow' : '🏠 Finished Classes for Today (Off Campus)')))
+                      ? (timeMode === 'TOMORROW' ? `Not on Campus Yet Tomorrow (First class at ${formatTime12h(myStatus.next_course.start_time)})` : `Not on Campus Yet (First class at ${formatTime12h(myStatus.next_course.start_time)})`)
+                      : (timeMode === 'TOMORROW' ? 'Finished Classes for Tomorrow' : 'Finished Classes for Today (Off Campus)')))
               : myStatus?.in_class
-              ? (timeMode === 'TOMORROW' ? '🔴 Class Scheduled at Tomorrow Preview Time' : timeMode === 'NEXT_BREAK' ? '🔴 Class at Next Period' : '🔴 You are Currently in Class')
-              : (timeMode === 'TOMORROW' ? '🟢 Free on Campus at Tomorrow Preview Time' : timeMode === 'NEXT_BREAK' ? '🟢 Free on Campus at Next Break' : '🟢 You are Free on Campus Right Now')}
+              ? (timeMode === 'TOMORROW' ? 'Class Scheduled at Tomorrow Preview Time' : timeMode === 'NEXT_BREAK' ? 'Class at Next Period' : 'You are Currently in Class')
+              : (timeMode === 'TOMORROW' ? 'Free on Campus at Tomorrow Preview Time' : timeMode === 'NEXT_BREAK' ? 'Free on Campus at Next Break' : 'You are Free on Campus Right Now')}
           </Text>
           <Text style={styles.dayTimeText}>
             {dashboardData?.today_day} • {timeMode === 'NOW' ? `Cairo: ${liveClock}` : formatTime12h(dashboardData?.current_time)}
@@ -379,7 +379,7 @@ export const DashboardScreen = ({ navigation }) => {
       {dashboardData?.my_schedule_today?.length === 0 ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyText}>
-            🏠 Day Off! You have no classes scheduled for {dashboardData?.today_day} ({timeMode === 'TOMORROW' ? "won't be on campus tomorrow" : "not coming to campus"}).
+            Day Off. You have no classes scheduled for {dashboardData?.today_day} ({timeMode === 'TOMORROW' ? "won't be on campus tomorrow" : "not coming to campus"}).
           </Text>
         </View>
       ) : (
@@ -398,9 +398,9 @@ export const DashboardScreen = ({ navigation }) => {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsContainer}>
         {[
           { key: 'ALL', label: 'All Friends' },
-          { key: 'FREE', label: '🟢 Free on Campus' },
-          { key: 'IN_CLASS', label: '🔴 In Class' },
-          { key: 'OFF_CAMPUS', label: '🏠 Off Campus / Left' },
+          { key: 'FREE', label: 'Free on Campus' },
+          { key: 'IN_CLASS', label: 'In Class' },
+          { key: 'OFF_CAMPUS', label: 'Off Campus / Left' },
         ].map((item) => (
           <TouchableOpacity
             key={item.key}

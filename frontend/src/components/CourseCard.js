@@ -31,7 +31,7 @@ export const CourseCard = ({ course, onEdit, onDelete, onToggleCancel }) => {
         </Text>
         
         <View style={styles.footerRow}>
-          <Text style={styles.roomText}>📍 {course.room_number || 'TBA'}</Text>
+          <Text style={styles.roomText}>Room: {course.room_number || 'TBA'}</Text>
           
           <View style={styles.actions}>
             {onToggleCancel && (
