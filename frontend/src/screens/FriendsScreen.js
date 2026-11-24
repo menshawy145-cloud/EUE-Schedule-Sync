@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, ActivityIndicator, Modal } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../services/api';
+import { InviteFriendsBanner } from '../components/InviteFriendsBanner';
 import { colors, spacing } from '../styles/theme';
 
 export const FriendsScreen = ({ navigation }) => {
@@ -138,6 +139,9 @@ export const FriendsScreen = ({ navigation }) => {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: isGroupMode && selectedFriendIds.length >= 2 ? 90 : 30 }}>
+        {/* Invite Friends to EUE Banner */}
+        <InviteFriendsBanner />
+
         <View style={styles.searchSection}>
           <Text style={styles.sectionTitle}>Find Peer by Student ID</Text>
           <View style={styles.searchRow}>
@@ -259,6 +263,13 @@ export const FriendsScreen = ({ navigation }) => {
                     </View>
                   </View>
                   <View style={styles.friendBtnGroup}>
+                    <TouchableOpacity
+                      style={styles.chatBtn}
+                      onPress={() => navigation.navigate('Chat', { friendId: friend.id, friendName: friend.full_name, studentId: friend.student_id })}
+                      accessibilityLabel={`Message ${friend.full_name}`}
+                    >
+                      <Text style={styles.chatBtnText}>💬 Chat</Text>
+                    </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.viewScheduleBtn}
                       onPress={() => navigation.navigate('FriendSchedule', { friendId: friend.id, friendName: friend.full_name, studentId: friend.student_id })}
@@ -393,6 +404,8 @@ const styles = StyleSheet.create({
   friendName: { fontSize: 14, fontWeight: '700', color: colors.textPrimary },
   friendId: { fontSize: 12, color: colors.textSecondary },
   friendBtnGroup: { flexDirection: 'row', alignItems: 'center' },
+  chatBtn: { backgroundColor: '#0284C7', borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6, marginRight: 6 },
+  chatBtnText: { color: '#fff', fontSize: 12, fontWeight: '700' },
   viewScheduleBtn: { backgroundColor: colors.primaryLight, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6, marginRight: 6 },
   viewScheduleText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   removeBtn: { padding: 6 },

@@ -34,6 +34,7 @@ export const RegisterScreen = ({ navigation }) => {
 
   // Email Verification States
   const [codeSent, setCodeSent] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [enteredCode, setEnteredCode] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [showFallback, setShowFallback] = useState(false);
@@ -45,6 +46,14 @@ export const RegisterScreen = ({ navigation }) => {
   const [infoMessage, setInfoMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
 
   const buildValidatedEmail = () => {
     const rawEmail = emailInput.trim().toLowerCase();
@@ -115,6 +124,7 @@ export const RegisterScreen = ({ navigation }) => {
       setEmailSubject(res.subject || `EUE Verify ${res.code}`);
       setEmailBody(res.body || `Verify my EUE account: ${res.code}`);
       setMailtoUrl(res.mailto || '');
+      setResendCooldown(60);
       setInfoMessage(`✉️ Verification code sent directly to ${fullEmail}! Please check your Outlook inbox (and junk/spam folder) and enter the 6-digit code below.`);
     } catch (err) {
       setErrorMessage(err.message || 'Could not send verification code.');
@@ -312,8 +322,16 @@ export const RegisterScreen = ({ navigation }) => {
               <View style={styles.stepBadge}>
                 <Text style={styles.stepBadgeText}>ENTER 6-DIGIT CODE SENT TO YOUR EMAIL</Text>
               </View>
+
+              <View style={styles.barracudaNoticeBox}>
+                <Text style={styles.barracudaNoticeTitle}>📬 Important: Check Junk Email & "Other" Tab</Text>
+                <Text style={styles.barracudaNoticeText}>
+                  EUE university spam filters (Barracuda) frequently route external verification codes into your <Text style={{fontWeight: '700'}}>Junk Email</Text> folder or Outlook's <Text style={{fontWeight: '700'}}>"Other"</Text> tab. Please look there if your Focused inbox is empty!
+                </Text>
+              </View>
+
               <Text style={styles.stepDesc}>
-                Check your university Outlook inbox (and junk/spam folder) for the verification code sent to {buildValidatedEmail()}:
+                Enter the 6-digit verification code sent to {buildValidatedEmail()}:
               </Text>
 
               <TextInput
@@ -335,8 +353,14 @@ export const RegisterScreen = ({ navigation }) => {
                 )}
               </TouchableOpacity>
 
-              <TouchableOpacity onPress={handleSendVerificationCode} style={styles.resendBtn} disabled={loading}>
-                <Text style={styles.resendText}>🔄 Resend Code to University Email</Text>
+              <TouchableOpacity
+                onPress={handleSendVerificationCode}
+                style={[styles.resendBtn, resendCooldown > 0 && { opacity: 0.6 }]}
+                disabled={loading || resendCooldown > 0}
+              >
+                <Text style={styles.resendText}>
+                  {resendCooldown > 0 ? `⏳ Wait ${resendCooldown}s to Resend Code` : '🔄 Resend Code to University Email'}
+                </Text>
               </TouchableOpacity>
 
               {/* Secondary Fallback: Verify by sending from Outlook */}
@@ -356,18 +380,36 @@ export const RegisterScreen = ({ navigation }) => {
                       If university spam filters delay incoming emails, you can verify instantly by sending an email from your university Outlook:
                     </Text>
 
-                    <TouchableOpacity
-                      style={styles.openOutlookBtn}
-                      onPress={() => {
-                        if (mailtoUrl) {
-                          Linking.openURL(mailtoUrl).catch(() => {
-                            setErrorMessage('Could not open mail app. Please copy the details below and send from Outlook.');
-                          });
-                        }
-                      }}
-                    >
-                      <Text style={styles.openOutlookBtnText}>✉️ Open EUE Outlook & Send Email</Text>
-                    </TouchableOpacity>
+                    <View style={{ gap: 8, marginVertical: spacing.sm }}>
+                      <TouchableOpacity
+                        style={styles.openOutlookBtn}
+                        onPress={() => {
+                          const composeUrl = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(targetEmail)}&subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+                          if (Platform.OS === 'web' && typeof window !== 'undefined') {
+                            window.open(composeUrl, '_blank');
+                          } else {
+                            Linking.openURL(composeUrl).catch(() => {
+                              if (mailtoUrl) Linking.openURL(mailtoUrl);
+                            });
+                          }
+                        }}
+                      >
+                        <Text style={styles.openOutlookBtnText}>🌐 Open Outlook on the Web</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[styles.openOutlookBtn, { backgroundColor: '#475569' }]}
+                        onPress={() => {
+                          if (mailtoUrl) {
+                            Linking.openURL(mailtoUrl).catch(() => {
+                              setErrorMessage('Could not open default mail app. Use "Open Outlook on the Web" above or copy the fields below.');
+                            });
+                          }
+                        }}
+                      >
+                        <Text style={styles.openOutlookBtnText}>📱 Open Default Mail App</Text>
+                      </TouchableOpacity>
+                    </View>
 
                     <View style={styles.fallbackRow}>
                       <Text style={styles.fallbackLabel}>To:</Text>
@@ -699,6 +741,25 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 12,
     textDecorationLine: 'underline',
+  },
+  barracudaNoticeBox: {
+    backgroundColor: '#FEF3C7',
+    borderColor: '#F59E0B',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 10,
+    marginVertical: spacing.xs,
+  },
+  barracudaNoticeTitle: {
+    color: '#92400E',
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 4,
+  },
+  barracudaNoticeText: {
+    color: '#78350F',
+    fontSize: 12,
+    lineHeight: 16,
   },
   switchAuth: {
     alignItems: 'center',

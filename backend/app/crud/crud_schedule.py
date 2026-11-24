@@ -92,77 +92,67 @@ def _format_time_12h(time_str: str) -> str:
     except Exception:
         return time_str[:5]
 
-def calculate_mutual_free_time(schedules_a: List[Schedule], schedules_b: List[Schedule]) -> List[FreeSlot]:
-    DAY_START = 8 * 60 + 30
-    DAY_END = 18 * 60
-    days = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
-    free_slots = []
-    for d in days:
-        day_a = [s for s in schedules_a if s.day_of_week == d and not s.is_cancelled]
-        day_b = [s for s in schedules_b if s.day_of_week == d and not s.is_cancelled]
-        # Only calculate mutual free slots on days when BOTH students have active classes on campus
-        if len(day_a) == 0 or len(day_b) == 0:
-            continue
-        busy = []
-        for s in day_a + day_b:
-            busy.append((max(DAY_START, _time_to_minutes(s.start_time)), min(DAY_END, _time_to_minutes(s.end_time))))
-        busy.sort()
-        merged = []
-        for start, end in busy:
-            if not merged or merged[-1][1] < start:
-                merged.append([start, end])
-            else:
-                merged[-1][1] = max(merged[-1][1], end)
-        curr = DAY_START
-        for b_start, b_end in merged:
-            if b_start - curr >= 30:
-                free_slots.append(FreeSlot(
-                    day=d,
-                    start_time=_minutes_to_time(curr),
-                    end_time=_minutes_to_time(b_start),
-                    duration_minutes=(b_start - curr),
-                    display_text=f"{d}: {_format_time_12h(_minutes_to_time(curr))} - {_format_time_12h(_minutes_to_time(b_start))} ({b_start - curr} mins free together)"
-                ))
-            curr = max(curr, b_end)
-        if DAY_END - curr >= 30:
-            free_slots.append(FreeSlot(
-                day=d,
-                start_time=_minutes_to_time(curr),
-                end_time=_minutes_to_time(DAY_END),
-                duration_minutes=(DAY_END - curr),
-                display_text=f"{d}: {_format_time_12h(_minutes_to_time(curr))} - {_format_time_12h(_minutes_to_time(DAY_END))} ({DAY_END - curr} mins free together)"
-            ))
-    return free_slots
-
 def calculate_group_mutual_free_time(all_user_schedules: List[List[Schedule]]) -> List[FreeSlot]:
     """
-    Computes common free slots (30+ mins between 08:30 and 18:00) across all users in the group,
-    ONLY on days where EVERY member in the group has at least 1 active non-cancelled class on campus.
+    Computes common free slots across all participants,
+    ONLY on days where EVERY member has at least 1 active non-cancelled class on campus.
+    Bounds each day strictly to:
+      DAY_START = max(first_start_p for all participants)
+      DAY_END = min(last_end_p for all participants)
+    Never suggests mutual slots before someone arrives or after someone finishes their last class and goes home.
     """
-    DAY_START = 8 * 60 + 30
-    DAY_END = 18 * 60
     days = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
     free_slots = []
 
-    if not all_user_schedules:
+    if not all_user_schedules or len(all_user_schedules) == 0:
         return free_slots
 
     for d in days:
-        everybody_has_class = True
-        all_day_classes = []
+        participant_day_classes = []
+        skip_day = False
+
         for user_sched in all_user_schedules:
             day_classes = [s for s in user_sched if s.day_of_week == d and not s.is_cancelled]
             if len(day_classes) == 0:
-                everybody_has_class = False
+                skip_day = True
                 break
-            all_day_classes.extend(day_classes)
+            participant_day_classes.append(day_classes)
 
-        if not everybody_has_class:
+        # If any participant has 0 active classes on day d, skip that day
+        if skip_day:
+            continue
+
+        # For each participant p with active classes on day d:
+        # first_start_p = min(c.start_time) and last_end_p = max(c.end_time)
+        first_starts = []
+        last_ends = []
+        all_day_classes = []
+
+        for p_classes in participant_day_classes:
+            first_starts.append(min(_time_to_minutes(s.start_time) for s in p_classes))
+            last_ends.append(max(_time_to_minutes(s.end_time) for s in p_classes))
+            all_day_classes.extend(p_classes)
+
+        # Set the day's valid campus overlap bounds:
+        # DAY_START = max(first_start_p for all participants)
+        # DAY_END = min(last_end_p for all participants)
+        DAY_START = max(first_starts)
+        DAY_END = min(last_ends)
+
+        # If DAY_END - DAY_START < 30 minutes, skip that day (no overlapping campus window)
+        if DAY_END - DAY_START < 30:
             continue
 
         busy = []
         for s in all_day_classes:
-            busy.append((max(DAY_START, _time_to_minutes(s.start_time)), min(DAY_END, _time_to_minutes(s.end_time))))
+            s_start = _time_to_minutes(s.start_time)
+            s_end = _time_to_minutes(s.end_time)
+            # Clip class to the valid campus overlap window
+            b_start = max(DAY_START, s_start)
+            b_end = min(DAY_END, s_end)
+            if b_end > b_start:
+                busy.append((b_start, b_end))
+
         busy.sort()
         merged = []
         for start, end in busy:
@@ -170,6 +160,8 @@ def calculate_group_mutual_free_time(all_user_schedules: List[List[Schedule]]) -
                 merged.append([start, end])
             else:
                 merged[-1][1] = max(merged[-1][1], end)
+
+        # Only return free gaps (>= 30 mins) strictly between DAY_START and DAY_END
         curr = DAY_START
         for b_start, b_end in merged:
             if b_start - curr >= 30:
@@ -181,6 +173,7 @@ def calculate_group_mutual_free_time(all_user_schedules: List[List[Schedule]]) -
                     display_text=f"{d}: {_format_time_12h(_minutes_to_time(curr))} - {_format_time_12h(_minutes_to_time(b_start))} ({b_start - curr} mins free together)"
                 ))
             curr = max(curr, b_end)
+
         if DAY_END - curr >= 30:
             free_slots.append(FreeSlot(
                 day=d,
@@ -189,4 +182,13 @@ def calculate_group_mutual_free_time(all_user_schedules: List[List[Schedule]]) -
                 duration_minutes=(DAY_END - curr),
                 display_text=f"{d}: {_format_time_12h(_minutes_to_time(curr))} - {_format_time_12h(_minutes_to_time(DAY_END))} ({DAY_END - curr} mins free together)"
             ))
+
     return free_slots
+
+def calculate_mutual_free_time(schedules_a: List[Schedule], schedules_b: List[Schedule]) -> List[FreeSlot]:
+    """
+    Computes common free slots between 2 students using the campus overlap bounds solver:
+      DAY_START = max(first_start_a, first_start_b)
+      DAY_END = min(last_end_a, last_end_b)
+    """
+    return calculate_group_mutual_free_time([schedules_a, schedules_b])

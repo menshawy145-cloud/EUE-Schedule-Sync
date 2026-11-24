@@ -274,6 +274,17 @@ def request_verification_code(
 
     existing = db.query(VerificationCode).filter(VerificationCode.email_hash == email_hash).first()
     if existing:
+        # Enforce 60-second cooldown between code requests to prevent quota drains and race conditions
+        now_utc = datetime.utcnow()
+        if existing.expires_at and existing.expires_at > now_utc:
+            created_at = existing.expires_at - timedelta(minutes=CODE_EXPIRY_MINUTES)
+            elapsed_seconds = (now_utc - created_at).total_seconds()
+            if 0 <= elapsed_seconds < 60:
+                remaining_seconds = max(1, int(60 - elapsed_seconds))
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail=f"Please wait {remaining_seconds} seconds before requesting a new verification code."
+                )
         existing.code_hash = get_password_hash(code)
         existing.encrypted_email = encrypt_sensitive(req.email.lower())
         existing.attempts = 0
@@ -355,9 +366,10 @@ def signup(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=(
-                    f"We haven't detected your email yet at {TARGET_SYNC_EMAIL}. "
-                    "Please make sure you clicked Send in your university Outlook, "
-                    "wait 5–10 seconds for Microsoft to dispatch it, then tap 'I Sent the Email' again."
+                    f"We haven't detected an email from your university account at {TARGET_SYNC_EMAIL} yet. "
+                    "University outbound routing can take 15–30 seconds. "
+                    "Please ensure you sent the email from your exact student Outlook address, "
+                    "wait a few seconds, then tap 'I Sent the Email' again."
                 )
             )
 
@@ -423,6 +435,17 @@ def forgot_password(
 
     existing = db.query(VerificationCode).filter(VerificationCode.email_hash == email_hash).first()
     if existing:
+        # Enforce 60-second cooldown between code requests to prevent quota drains and race conditions
+        now_utc = datetime.utcnow()
+        if existing.expires_at and existing.expires_at > now_utc:
+            created_at = existing.expires_at - timedelta(minutes=CODE_EXPIRY_MINUTES)
+            elapsed_seconds = (now_utc - created_at).total_seconds()
+            if 0 <= elapsed_seconds < 60:
+                remaining_seconds = max(1, int(60 - elapsed_seconds))
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail=f"Please wait {remaining_seconds} seconds before requesting a new verification code."
+                )
         existing.code_hash = get_password_hash(code)
         existing.encrypted_email = encrypt_sensitive(req.email.lower())
         existing.attempts = 0

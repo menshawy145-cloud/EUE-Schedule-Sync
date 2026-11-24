@@ -5,6 +5,7 @@ import { AuthContext } from '../context/AuthContext';
 import { api } from '../services/api';
 import { CourseCard } from '../components/CourseCard';
 import { FriendCard } from '../components/FriendCard';
+import { InviteFriendsBanner } from '../components/InviteFriendsBanner';
 import { colors, spacing } from '../styles/theme';
 import { formatTime12h } from '../utils/timeFormat';
 
@@ -42,6 +43,11 @@ export const DashboardScreen = ({ navigation }) => {
   const [timeMode, setTimeMode] = useState('NOW');
   const [tomorrowTime, setTomorrowTime] = useState('10:00');
 
+  // Campus GPS Location Sharing state
+  const [locationSharing, setLocationSharing] = useState(false);
+  const [isAtCampus, setIsAtCampus] = useState(null);
+  const [locationLoading, setLocationLoading] = useState(false);
+
   const fetchDashboard = useCallback(async (mode = timeMode, tTime = tomorrowTime) => {
     try {
       let dayOffset = 0;
@@ -60,6 +66,10 @@ export const DashboardScreen = ({ navigation }) => {
 
       const data = await api.dashboard.getDashboard(dayOffset, targetTime);
       setDashboardData(data);
+      if (data?.my_status) {
+        setLocationSharing(Boolean(data.my_status.share_location));
+        setIsAtCampus(data.my_status.at_campus_gps);
+      }
     } catch (err) {
       console.warn("Failed to load dashboard:", err.message);
     } finally {
@@ -67,6 +77,80 @@ export const DashboardScreen = ({ navigation }) => {
       setRefreshing(false);
     }
   }, [timeMode, tomorrowTime]);
+
+  const handleToggleLocation = async () => {
+    if (locationSharing) {
+      // Turn OFF / Close location
+      try {
+        setLocationLoading(true);
+        await api.users.updateLocation({ share_location: false });
+        setLocationSharing(false);
+        setIsAtCampus(null);
+        if (typeof window !== 'undefined' && window.alert) {
+          window.alert('📍 Campus location closed. Your location is no longer visible to friends.');
+        } else {
+          Alert.alert('📍 Location Closed', 'Your campus location is no longer visible to friends.');
+        }
+        fetchDashboard();
+      } catch (err) {
+        Alert.alert('Error', err.message || 'Failed to close location.');
+      } finally {
+        setLocationLoading(false);
+      }
+    } else {
+      // Turn ON
+      if (typeof navigator === 'undefined' || !navigator.geolocation) {
+        Alert.alert('Geolocation Unsupported', 'Your browser does not support location services.');
+        return;
+      }
+
+      setLocationLoading(true);
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          try {
+            const { latitude, longitude } = position.coords;
+            const res = await api.users.updateLocation({
+              share_location: true,
+              latitude,
+              longitude,
+            });
+            setLocationSharing(true);
+            setIsAtCampus(res.is_at_campus);
+            const msg = res.is_at_campus
+              ? '✅ Verified! You are within 1.5 km of the EUE campus. Friends can see you are on campus.'
+              : '📍 Location updated. You are currently away from the EUE campus.';
+            if (typeof window !== 'undefined' && window.alert) {
+              window.alert(msg);
+            } else {
+              Alert.alert('Campus Location', msg);
+            }
+            fetchDashboard();
+          } catch (err) {
+            Alert.alert('Error', err.message || 'Failed to verify location with server.');
+          } finally {
+            setLocationLoading(false);
+          }
+        },
+        (error) => {
+          setLocationLoading(false);
+          let errText = 'Location access denied or unavailable.';
+          if (error.code === 1) {
+            errText = 'Permission was denied. Please allow location permissions in your browser settings to verify campus presence.';
+          } else if (error.code === 2) {
+            errText = 'Position unavailable. Please ensure GPS/Location is enabled on your device.';
+          } else if (error.code === 3) {
+            errText = 'Location request timed out. Please try again.';
+          }
+          if (typeof window !== 'undefined' && window.alert) {
+            window.alert('📍 Location Notice: ' + errText);
+          } else {
+            Alert.alert('Location Notice', errText);
+          }
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      );
+    }
+  };
 
   // Initial load
   useEffect(() => {
@@ -155,6 +239,40 @@ export const DashboardScreen = ({ navigation }) => {
         </View>
       </View>
 
+      {/* Campus GPS Verification Bar */}
+      <View style={styles.locationBar}>
+        <View style={styles.locationInfo}>
+          <Text style={styles.locationTitle}>
+            📍 Campus Location: {locationLoading ? 'Updating...' : locationSharing ? (isAtCampus ? '🟢 At EUE Campus' : '🟠 Away from Campus') : '⚪ Off (Closed)'}
+          </Text>
+          <Text style={styles.locationDesc}>
+            {locationSharing
+              ? (isAtCampus
+                  ? 'Verified at EUE campus (visible to friends).'
+                  : 'Shared as away from EUE campus.')
+              : 'GPS is closed. Friends cannot see your campus location.'}
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          style={[styles.locationToggleBtn, locationSharing ? styles.locationToggleBtnActive : styles.locationToggleBtnInactive]}
+          onPress={handleToggleLocation}
+          disabled={locationLoading}
+          accessibilityLabel="Toggle Campus Location"
+        >
+          {locationLoading ? (
+            <ActivityIndicator size="small" color={locationSharing ? '#fff' : colors.primary} />
+          ) : (
+            <Text style={[styles.locationToggleText, locationSharing ? styles.locationToggleTextActive : styles.locationToggleTextInactive]}>
+              {locationSharing ? '✕ Close / Turn Off' : '📍 Verify Location'}
+            </Text>
+          )}
+        </TouchableOpacity>
+      </View>
+
+      {/* Invite Friends to EUE Banner */}
+      <InviteFriendsBanner />
+
       {/* Quick-Toggle Pills: Now / Next Break / Tomorrow */}
       <View style={styles.timeSwitchContainer}>
         <View style={styles.timeSwitchRow}>
@@ -212,7 +330,11 @@ export const DashboardScreen = ({ navigation }) => {
         <View style={styles.statusBannerHeader}>
           <Text style={styles.statusBannerTitle}>
             {!myOnCampus
-              ? (timeMode === 'TOMORROW' ? '🏠 Tomorrow Day Off — No Classes Scheduled' : '🏠 Day Off — You Have No Classes Today')
+              ? (dashboardData?.my_schedule_today?.length === 0
+                  ? (timeMode === 'TOMORROW' ? '🏠 Tomorrow Day Off — No Classes Scheduled' : '🏠 Day Off — You Have No Classes Today')
+                  : (myStatus?.next_course
+                      ? (timeMode === 'TOMORROW' ? `🏠 Not on Campus Yet Tomorrow (First class at ${formatTime12h(myStatus.next_course.start_time)})` : `🏠 Not on Campus Yet (First class at ${formatTime12h(myStatus.next_course.start_time)})`)
+                      : (timeMode === 'TOMORROW' ? '🏠 Finished Classes for Tomorrow' : '🏠 Finished Classes for Today (Off Campus)')))
               : myStatus?.in_class
               ? (timeMode === 'TOMORROW' ? '🔴 Class Scheduled at Tomorrow Preview Time' : timeMode === 'NEXT_BREAK' ? '🔴 Class at Next Period' : '🔴 You are Currently in Class')
               : (timeMode === 'TOMORROW' ? '🟢 Free on Campus at Tomorrow Preview Time' : timeMode === 'NEXT_BREAK' ? '🟢 Free on Campus at Next Break' : '🟢 You are Free on Campus Right Now')}
@@ -224,7 +346,11 @@ export const DashboardScreen = ({ navigation }) => {
 
         {!myOnCampus && (
           <Text style={styles.statusBannerDetail}>
-            You have no scheduled classes on {dashboardData?.today_day} ({timeMode === 'TOMORROW' ? "won't be coming to campus tomorrow" : "not coming to campus today"}).
+            {dashboardData?.my_schedule_today?.length === 0
+              ? `You have no scheduled classes on ${dashboardData?.today_day} (${timeMode === 'TOMORROW' ? "won't be coming to campus tomorrow" : "not coming to campus today"}).`
+              : myStatus?.next_course
+              ? `Your first class today begins at ${formatTime12h(myStatus.next_course.start_time)} (${myStatus.next_course.course_code}).`
+              : `All your scheduled classes for ${dashboardData?.today_day} have ended.`}
           </Text>
         )}
 
@@ -274,7 +400,7 @@ export const DashboardScreen = ({ navigation }) => {
           { key: 'ALL', label: 'All Friends' },
           { key: 'FREE', label: '🟢 Free on Campus' },
           { key: 'IN_CLASS', label: '🔴 In Class' },
-          { key: 'OFF_CAMPUS', label: '🏠 Not Coming Today' },
+          { key: 'OFF_CAMPUS', label: '🏠 Off Campus / Left' },
         ].map((item) => (
           <TouchableOpacity
             key={item.key}
@@ -302,6 +428,7 @@ export const DashboardScreen = ({ navigation }) => {
             key={friend.friend_id}
             friend={friend}
             onViewSchedule={(f) => navigation.navigate('FriendSchedule', { friendId: f.friend_id, friendName: f.full_name, studentId: f.student_id })}
+            onMessage={(f) => navigation.navigate('Chat', { friendId: f.friend_id, friendName: f.full_name, studentId: f.student_id })}
           />
         ))
       )}
@@ -348,6 +475,66 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   refreshBtnText: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  locationBar: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  locationInfo: {
+    flex: 1,
+    minWidth: 180,
+  },
+  locationTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#0F172A',
+    marginBottom: 2,
+  },
+  locationDesc: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    lineHeight: 15,
+  },
+  locationToggleBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 38,
+  },
+  locationToggleBtnActive: {
+    backgroundColor: '#DC2626',
+    borderColor: '#B91C1C',
+  },
+  locationToggleBtnInactive: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#3B82F6',
+  },
+  locationToggleText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  locationToggleTextActive: {
+    color: '#FFFFFF',
+  },
+  locationToggleTextInactive: {
+    color: '#1E40AF',
+  },
   timeSwitchContainer: {
     backgroundColor: colors.card,
     borderRadius: 12,

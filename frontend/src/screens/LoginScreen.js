@@ -75,7 +75,18 @@ export const LoginScreen = ({ navigation }) => {
       setLoading(true);
       await login(email.trim(), password);
     } catch (err) {
-      setErrorMessage(err.message || 'Login failed. Check your email and password.');
+      const msg = err.message || '';
+      if (
+        msg.toLowerCase().includes('incorrect') ||
+        msg.toLowerCase().includes('unauthorized') ||
+        msg.toLowerCase().includes('401')
+      ) {
+        setErrorMessage(
+          "Incorrect email or password. Don't have an account yet? Please tap 'Create Account' below to sign up first!"
+        );
+      } else {
+        setErrorMessage(msg || 'Login failed. Check your email and password.');
+      }
     } finally {
       setLoading(false);
     }
@@ -168,6 +179,23 @@ export const LoginScreen = ({ navigation }) => {
         </View>
 
         <View style={styles.formCard}>
+          {/* Clear Notice For Students Without an Account */}
+          <View style={styles.noAccountBanner}>
+            <View style={styles.noAccountHeader}>
+              <Text style={styles.noAccountTitle}>👋 Don't have an account yet?</Text>
+            </View>
+            <Text style={styles.noAccountDesc}>
+              If you haven't registered yet, please create an account first with your student email to access your timetable and sync with classmates.
+            </Text>
+            <TouchableOpacity
+              style={styles.noAccountBtn}
+              onPress={() => navigation.navigate('Register')}
+              accessibilityLabel="Create EUE Account"
+            >
+              <Text style={styles.noAccountBtnText}>Create Account / Sign Up →</Text>
+            </TouchableOpacity>
+          </View>
+
           {errorMessage ? (
             <View style={styles.errorBox}>
               <Text style={styles.errorText}>⚠️ {errorMessage}</Text>
@@ -224,9 +252,19 @@ export const LoginScreen = ({ navigation }) => {
             <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => navigation.navigate('Register')} style={styles.switchAuth}>
-            <Text style={styles.switchText}>
-              New to EUE? <Text style={styles.switchHighlight}>Create Account</Text>
+          <View style={styles.dividerContainer}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>OR</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Register')}
+            style={styles.createAccountPrimaryBtn}
+            accessibilityLabel="Don't have an account? Sign Up Here"
+          >
+            <Text style={styles.createAccountPrimaryBtnText}>
+              ✨ Don't have an account? Sign Up Here
             </Text>
           </TouchableOpacity>
         </View>
@@ -574,6 +612,76 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     color: colors.accent,
+  },
+  noAccountBanner: {
+    backgroundColor: '#EFF6FF',
+    borderColor: '#3B82F6',
+    borderWidth: 1.5,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: spacing.md,
+  },
+  noAccountHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  noAccountTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#1E3A8A',
+  },
+  noAccountDesc: {
+    fontSize: 12,
+    color: '#334155',
+    lineHeight: 17,
+    marginBottom: 8,
+  },
+  noAccountBtn: {
+    backgroundColor: '#1E3A8A',
+    borderRadius: 8,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 38,
+  },
+  noAccountBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  dividerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: 14,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#E2E8F0',
+  },
+  dividerText: {
+    marginHorizontal: 10,
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textSecondary,
+    textTransform: 'uppercase',
+  },
+  createAccountPrimaryBtn: {
+    backgroundColor: '#F8FAFC',
+    borderColor: colors.accent,
+    borderWidth: 1.5,
+    borderRadius: 8,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 46,
+  },
+  createAccountPrimaryBtnText: {
+    color: colors.accent,
+    fontSize: 14,
+    fontWeight: '700',
   },
   switchAuth: { marginTop: spacing.md, alignItems: 'center' },
   switchText: { fontSize: 13, color: colors.textSecondary },

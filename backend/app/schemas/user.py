@@ -27,6 +27,8 @@ class VerificationCodeRequest(BaseModel):
 
     @validator("full_name")
     def validate_and_escape_name(cls, v):
+        if len(v.strip()) > 80:
+            raise ValueError("Full name must not exceed 80 characters")
         cleaned = sanitize_text(v, max_len=80)
         if not cleaned or len(cleaned) < 2:
             raise ValueError("Full name must be between 2 and 80 characters")
@@ -64,6 +66,8 @@ class UserCreate(UserBase):
 
     @validator("full_name")
     def validate_and_escape_name(cls, v):
+        if len(v.strip()) > 80:
+            raise ValueError("Full name must not exceed 80 characters")
         cleaned = sanitize_text(v, max_len=80)
         if not cleaned or len(cleaned) < 2:
             raise ValueError("Full name must be between 2 and 80 characters")
@@ -188,3 +192,20 @@ class ResetPasswordRequest(BaseModel):
         if len(v) < 6 or len(v) > 128:
             raise ValueError("Password must be between 6 and 128 characters long")
         return v
+
+class LocationUpdateRequest(BaseModel):
+    share_location: bool
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+
+    class Config:
+        extra = "forbid"
+
+class LocationUpdateResponse(BaseModel):
+    status: str
+    share_location: bool
+    is_at_campus: Optional[bool] = None
+    location_updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True

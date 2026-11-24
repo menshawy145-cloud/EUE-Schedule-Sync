@@ -46,6 +46,20 @@ export const api = {
   },
   users: {
     searchByStudentId: (studentId) => request(`/users/search?student_id=${encodeURIComponent(studentId)}`),
+    updateLocation: (payload) => request('/users/location', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  },
+  messages: {
+    getConversations: () => request('/messages/conversations'),
+    getUnreadCount: () => request('/messages/unread-count'),
+    markRead: (friendId) => request(`/messages/${friendId}/read`, { method: 'PUT' }),
+    getMessages: (friendId) => request(`/messages/${friendId}`),
+    sendMessage: (friendId, content) => request(`/messages/${friendId}`, {
+      method: 'POST',
+      body: JSON.stringify({ content }),
+    }),
   },
   schedules: {
     getAll: (day) => request(day ? `/schedules/?day=${encodeURIComponent(day)}` : '/schedules/'),

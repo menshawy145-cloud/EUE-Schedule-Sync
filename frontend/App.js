@@ -1,5 +1,5 @@
-import React, { useContext } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useContext, useState, useEffect, useCallback } from 'react';
+import { View, Text, ActivityIndicator, StyleSheet, TouchableOpacity, Platform } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -11,6 +11,9 @@ import { DashboardScreen } from './src/screens/DashboardScreen';
 import { ScheduleScreen } from './src/screens/ScheduleScreen';
 import { FriendsScreen } from './src/screens/FriendsScreen';
 import { FriendScheduleScreen } from './src/screens/FriendScheduleScreen';
+import { ChatScreen } from './src/screens/ChatScreen';
+import { MessagesInboxScreen } from './src/screens/MessagesInboxScreen';
+import { api } from './src/services/api';
 import { colors } from './src/styles/theme';
 
 // Set to true to close public student access during maintenance / pre-launch
@@ -60,7 +63,30 @@ function LogoutHeaderButton() {
 }
 
 function MainTabs() {
-  const { initialTab } = useContext(AuthContext);
+  const { initialTab, user } = useContext(AuthContext);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const fetchUnreadCount = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await api.messages.getUnreadCount();
+      const count = res?.total_unread || 0;
+      setUnreadCount(count);
+
+      // Dynamically update document title on web
+      if (Platform.OS === 'web' && typeof document !== 'undefined') {
+        document.title = count > 0 ? `(${count}) EUE` : 'EUE';
+      }
+    } catch {
+      // Background poll silently catches errors
+    }
+  }, [user]);
+
+  useEffect(() => {
+    fetchUnreadCount();
+    const interval = setInterval(fetchUnreadCount, 15000);
+    return () => clearInterval(interval);
+  }, [fetchUnreadCount]);
 
   return (
     <Tab.Navigator
@@ -78,6 +104,15 @@ function MainTabs() {
       <Tab.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'EUE' }} />
       <Tab.Screen name="Schedule" component={ScheduleScreen} options={{ title: 'My Schedule' }} />
       <Tab.Screen name="Friends" component={FriendsScreen} options={{ title: 'Friends & Social' }} />
+      <Tab.Screen
+        name="Messages"
+        component={MessagesInboxScreen}
+        options={{
+          title: 'Messages',
+          tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
+          tabBarBadgeStyle: { backgroundColor: '#DC2626', color: '#fff', fontSize: 11, fontWeight: '700' },
+        }}
+      />
     </Tab.Navigator>
   );
 }
@@ -121,6 +156,11 @@ function NavigationRoot() {
                     </TouchableOpacity>
                   ),
                 })}
+              />
+              <Stack.Screen
+                name="Chat"
+                component={ChatScreen}
+                options={{ headerShown: false }}
               />
             </>
           )
