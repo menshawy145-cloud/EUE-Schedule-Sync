@@ -79,14 +79,6 @@ export const ReverseVerificationActions = ({
     }
   };
 
-  const handleOpenEueApp = () => {
-    Linking.openURL('eue://login').catch(() => {
-      if (Platform.OS === 'web' && typeof window !== 'undefined') {
-        window.location.href = '/';
-      }
-    });
-  };
-
   const handleVerifyPress = async () => {
     if (loading || verifyCooldown > 0) return;
     if (typeof onVerify === 'function') {
@@ -204,17 +196,6 @@ export const ReverseVerificationActions = ({
         >
           <Text style={styles.copyBtnText}>📋 Copy Email & Code</Text>
         </TouchableOpacity>
-
-        {/* Quick Open EUE App Button for Mobile Users */}
-        <TouchableOpacity
-          style={styles.openEueAppBtn}
-          onPress={handleOpenEueApp}
-          accessible={true}
-          accessibilityRole="button"
-          accessibilityLabel="Open the installed EUE app"
-        >
-          <Text style={styles.openEueAppBtnText}>🚀 Open in EUE App</Text>
-        </TouchableOpacity>
       </View>
 
       {/* Visible screen-reader announcement for copy confirmation */}
@@ -266,7 +247,7 @@ export const ReverseVerificationActions = ({
             ℹ️ <Text style={{ fontWeight: '700' }}>Step 1:</Text> Send the email from your exact university Outlook address.
           </Text>
           <Text style={[styles.statusBoxText, { marginTop: 4 }]}>
-            ℹ️ <Text style={{ fontWeight: '700' }}>Step 2:</Text> University outbound routing takes 15–30 seconds. Return here (or open the EUE App) and tap below:
+            ℹ️ <Text style={{ fontWeight: '700' }}>Step 2:</Text> University outbound routing takes 15–30 seconds. Return here and tap below:
           </Text>
         </View>
       )}
@@ -366,22 +347,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '700',
-  },
-  openEueAppBtn: {
-    backgroundColor: '#F1F5F9',
-    borderColor: '#CBD5E1',
-    borderWidth: 1,
-    borderRadius: 8,
-    minHeight: 40,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  openEueAppBtnText: {
-    color: '#334155',
-    fontSize: 14,
-    fontWeight: '600',
   },
   copyFeedbackBanner: {
     backgroundColor: '#DCFCE7',
