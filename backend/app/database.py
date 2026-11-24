@@ -16,12 +16,12 @@ if not is_sqlite:
 
 engine = create_engine(settings.DATABASE_URL, **engine_kwargs)
 
-# Enable SQLite Write-Ahead Logging (WAL) for high multi-user concurrency
+# Use DELETE journal mode on SQLite for maximum reliability on network filesystems (PythonAnywhere NFS)
 if is_sqlite:
     @event.listens_for(engine, "connect")
     def set_sqlite_pragma(dbapi_connection, connection_record):
         cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA journal_mode=DELETE")
         cursor.execute("PRAGMA synchronous=NORMAL")
         cursor.execute("PRAGMA busy_timeout=30000")
         cursor.execute("PRAGMA foreign_keys=ON")
