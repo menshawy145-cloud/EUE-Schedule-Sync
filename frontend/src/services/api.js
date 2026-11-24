@@ -13,17 +13,34 @@ async function request(endpoint, options = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers });
-  if (response.status === 204) return null;
+  const timeoutMs = options.timeout || 12000;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-  const data = await response.json();
-  if (!response.ok) {
-    const detail = Array.isArray(data?.detail)
-      ? data.detail.map((d) => d.msg).join(', ')
-      : data?.detail || 'An error occurred';
-    throw new Error(detail);
+  try {
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (response.status === 204) return null;
+
+    const data = await response.json();
+    if (!response.ok) {
+      const detail = Array.isArray(data?.detail)
+        ? data.detail.map((d) => d.msg).join(', ')
+        : data?.detail || 'An error occurred';
+      throw new Error(detail);
+    }
+    return data;
+  } catch (err) {
+    clearTimeout(timer);
+    if (err.name === 'AbortError') {
+      throw new Error('Network request timed out. Please check your connection and try again.');
+    }
+    throw err;
   }
-  return data;
 }
 
 export const api = {

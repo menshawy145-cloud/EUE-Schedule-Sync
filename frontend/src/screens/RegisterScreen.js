@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,6 +14,7 @@ import {
 import { AuthContext } from '../context/AuthContext';
 import { api } from '../services/api';
 import { colors, spacing } from '../styles/theme';
+import { ReverseVerificationActions } from '../components/ReverseVerificationActions';
 
 const UNIVERSITIES = [
   { id: 'uol', name: 'UoL', domain: 'uol.eue.edu.eg' },
@@ -375,74 +376,17 @@ export const RegisterScreen = ({ navigation }) => {
                 </TouchableOpacity>
 
                 {showFallback && (
-                  <View style={styles.fallbackBox}>
-                    <Text style={styles.fallbackTitle}>
-                      If university spam filters delay incoming emails, you can verify instantly by sending an email from your university Outlook:
-                    </Text>
-
-                    <View style={{ gap: 8, marginVertical: spacing.sm }}>
-                      <TouchableOpacity
-                        style={styles.openOutlookBtn}
-                        onPress={() => {
-                          const composeUrl = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(targetEmail)}&subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-                          if (Platform.OS === 'web' && typeof window !== 'undefined') {
-                            window.open(composeUrl, '_blank');
-                          } else {
-                            Linking.openURL(composeUrl).catch(() => {
-                              if (mailtoUrl) Linking.openURL(mailtoUrl);
-                            });
-                          }
-                        }}
-                      >
-                        <Text style={styles.openOutlookBtnText}>🌐 Open Outlook on the Web</Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        style={[styles.openOutlookBtn, { backgroundColor: '#475569' }]}
-                        onPress={() => {
-                          if (mailtoUrl) {
-                            Linking.openURL(mailtoUrl).catch(() => {
-                              setErrorMessage('Could not open default mail app. Use "Open Outlook on the Web" above or copy the fields below.');
-                            });
-                          }
-                        }}
-                      >
-                        <Text style={styles.openOutlookBtnText}>📱 Open Default Mail App</Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    <View style={styles.fallbackRow}>
-                      <Text style={styles.fallbackLabel}>To:</Text>
-                      <Text style={styles.fallbackVal} selectable>{targetEmail}</Text>
-                      <TouchableOpacity onPress={() => copyText(targetEmail, 'to')} style={styles.copyBtn}>
-                        <Text style={styles.copyBtnText}>{copiedField === 'to' ? '✓ Copied' : 'Copy'}</Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    <View style={styles.fallbackRow}>
-                      <Text style={styles.fallbackLabel}>Subject:</Text>
-                      <Text style={styles.fallbackVal} selectable>{emailSubject}</Text>
-                      <TouchableOpacity onPress={() => copyText(emailSubject, 'sub')} style={styles.copyBtn}>
-                        <Text style={styles.copyBtnText}>{copiedField === 'sub' ? '✓ Copied' : 'Copy'}</Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    <View style={styles.fallbackRow}>
-                      <Text style={styles.fallbackLabel}>Body:</Text>
-                      <Text style={styles.fallbackVal} selectable>{emailBody}</Text>
-                      <TouchableOpacity onPress={() => copyText(emailBody, 'body')} style={styles.copyBtn}>
-                        <Text style={styles.copyBtnText}>{copiedField === 'body' ? '✓ Copied' : 'Copy'}</Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    <TouchableOpacity style={[styles.registerBtn, { marginTop: spacing.md }]} onPress={handleFallbackVerifyAndRegister} disabled={loading}>
-                      {loading ? (
-                        <ActivityIndicator color="#fff" />
-                      ) : (
-                        <Text style={styles.registerBtnText}>📨 I Sent the Email — Verify & Register</Text>
-                      )}
-                    </TouchableOpacity>
-                  </View>
+                  <ReverseVerificationActions
+                    code={verificationCode}
+                    targetEmail={targetEmail}
+                    subject={emailSubject}
+                    body={emailBody}
+                    mailtoUrl={mailtoUrl}
+                    loading={loading}
+                    onVerify={handleFallbackVerifyAndRegister}
+                    actionLabel="📨 I Sent the Email — Verify & Register"
+                    errorMessage={errorMessage}
+                  />
                 )}
               </View>
             </View>

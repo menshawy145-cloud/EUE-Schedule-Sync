@@ -16,6 +16,7 @@ import {
 import { AuthContext } from '../context/AuthContext';
 import { api } from '../services/api';
 import { colors, spacing } from '../styles/theme';
+import { ReverseVerificationActions } from '../components/ReverseVerificationActions';
 
 const UNIVERSITIES = [
   { id: 'uol', name: 'UoL', domain: 'uol.eue.edu.eg' },
@@ -444,60 +445,17 @@ export const LoginScreen = ({ navigation }) => {
                   </TouchableOpacity>
 
                   {showForgotFallback && (
-                    <View style={styles.fallbackBox}>
-                      <Text style={styles.fallbackTitle}>
-                        If university spam filters delay incoming emails, you can verify instantly by sending an email from your university Outlook:
-                      </Text>
-
-                      {forgotMailto ? (
-                        <TouchableOpacity
-                          style={styles.openOutlookBtn}
-                          onPress={() => {
-                            Linking.openURL(forgotMailto).catch(() => {
-                              setForgotError('Could not open mail app. Please copy the details below and send manually.');
-                            });
-                          }}
-                        >
-                          <Text style={styles.openOutlookBtnText}>✉️ Open EUE Outlook & Send Email</Text>
-                        </TouchableOpacity>
-                      ) : null}
-
-                      <View style={styles.fallbackRow}>
-                        <Text style={styles.fallbackLabel}>To:</Text>
-                        <Text style={styles.fallbackVal} selectable>{forgotTargetEmail}</Text>
-                        <TouchableOpacity onPress={() => copyText(forgotTargetEmail, 'to')} style={styles.copyBtn}>
-                          <Text style={styles.copyBtnText}>{copiedField === 'to' ? '✓ Copied' : 'Copy'}</Text>
-                        </TouchableOpacity>
-                      </View>
-
-                      <View style={styles.fallbackRow}>
-                        <Text style={styles.fallbackLabel}>Subject:</Text>
-                        <Text style={styles.fallbackVal} selectable>{forgotSubject}</Text>
-                        <TouchableOpacity onPress={() => copyText(forgotSubject, 'sub')} style={styles.copyBtn}>
-                          <Text style={styles.copyBtnText}>{copiedField === 'sub' ? '✓ Copied' : 'Copy'}</Text>
-                        </TouchableOpacity>
-                      </View>
-
-                      <View style={styles.fallbackRow}>
-                        <Text style={styles.fallbackLabel}>Body:</Text>
-                        <Text style={styles.fallbackVal} selectable>{forgotBody}</Text>
-                        <TouchableOpacity onPress={() => copyText(forgotBody, 'body')} style={styles.copyBtn}>
-                          <Text style={styles.copyBtnText}>{copiedField === 'body' ? '✓ Copied' : 'Copy'}</Text>
-                        </TouchableOpacity>
-                      </View>
-
-                      <TouchableOpacity
-                        style={[styles.modalPrimaryBtn, { marginTop: spacing.md }]}
-                        onPress={() => handlePerformReset(true)}
-                        disabled={forgotLoading}
-                      >
-                        {forgotLoading ? (
-                          <ActivityIndicator color="#fff" />
-                        ) : (
-                          <Text style={styles.modalPrimaryBtnText}>📨 I Sent the Email — Reset Password</Text>
-                        )}
-                      </TouchableOpacity>
-                    </View>
+                    <ReverseVerificationActions
+                      code={forgotCode}
+                      targetEmail={forgotTargetEmail}
+                      subject={forgotSubject}
+                      body={forgotBody}
+                      mailtoUrl={forgotMailto}
+                      loading={forgotLoading}
+                      onVerify={() => handlePerformReset(true)}
+                      actionLabel="📨 I Sent the Email — Reset Password"
+                      errorMessage={forgotError}
+                    />
                   )}
                 </View>
 

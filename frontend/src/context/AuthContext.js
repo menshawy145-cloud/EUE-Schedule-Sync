@@ -32,6 +32,8 @@ export const AuthProvider = ({ children }) => {
       }
     } catch (err) {
       await AsyncStorage.removeItem('@eue_auth_token');
+      setToken(null);
+      setUser(null);
     } finally {
       setLoading(false);
     }

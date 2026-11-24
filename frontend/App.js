@@ -1,5 +1,5 @@
-import React, { useContext, useState, useEffect, useCallback } from 'react';
-import { View, Text, ActivityIndicator, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import React, { useContext, useState, useEffect, useCallback, Component } from 'react';
+import { View, Text, ActivityIndicator, StyleSheet, TouchableOpacity, Platform, Alert } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -208,15 +208,72 @@ function MaintenanceScreen() {
   );
 }
 
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    if (typeof console !== 'undefined' && console.error) {
+      console.error('Unhandled UI Exception caught by ErrorBoundary:', error, errorInfo);
+    }
+  }
+
+  handleReload = () => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.localStorage.removeItem('@eue_auth_token');
+      window.location.reload();
+    } else {
+      this.setState({ hasError: false, error: null });
+    }
+  };
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View style={errorStyles.container}>
+          <View style={errorStyles.card}>
+            <Text style={errorStyles.icon}>⚠️</Text>
+            <Text style={errorStyles.title}>Something went wrong</Text>
+            <Text style={errorStyles.subtitle}>
+              An unexpected display error occurred. You can safely reload the page to return to the sign in screen.
+            </Text>
+            {this.state.error?.message ? (
+              <View style={errorStyles.detailsBox}>
+                <Text style={errorStyles.detailsText}>{this.state.error.message}</Text>
+              </View>
+            ) : null}
+            <TouchableOpacity
+              style={errorStyles.button}
+              onPress={this.handleReload}
+              accessibilityLabel="Reload Application"
+            >
+              <Text style={errorStyles.buttonText}>🔄 Reload App</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   if (MAINTENANCE_MODE) {
     return <MaintenanceScreen />;
   }
 
   return (
-    <AuthProvider>
-      <NavigationRoot />
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <NavigationRoot />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 
@@ -313,5 +370,73 @@ const maintenanceStyles = StyleSheet.create({
     color: '#64748b',
     fontWeight: '600',
     textAlign: 'center',
+  },
+});
+
+const errorStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#0f172a',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  card: {
+    backgroundColor: '#1e293b',
+    borderRadius: 16,
+    padding: 28,
+    maxWidth: 440,
+    width: '100%',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  icon: {
+    fontSize: 36,
+    marginBottom: 12,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#f8fafc',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 13,
+    color: '#94a3b8',
+    textAlign: 'center',
+    lineHeight: 18,
+    marginBottom: 16,
+  },
+  detailsBox: {
+    backgroundColor: '#0f172a',
+    borderRadius: 8,
+    padding: 10,
+    width: '100%',
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#ef4444',
+  },
+  detailsText: {
+    fontSize: 12,
+    color: '#f87171',
+    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+    textAlign: 'center',
+  },
+  button: {
+    backgroundColor: '#1d4ed8',
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 8,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+  },
+  buttonText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '700',
   },
 });
