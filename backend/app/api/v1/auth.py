@@ -332,54 +332,10 @@ def signup(
     client_ip = request.client.host if request.client else "unknown"
     rate_limiter.check(f"signup:{client_ip}", max_requests=8, window_seconds=300)
 
-    email_hash = hash_identifier(user_in.email)
-    record = db.query(VerificationCode).filter(VerificationCode.email_hash == email_hash).first()
-
-    if not record:
-        raise HTTPException(status_code=400, detail="No verification code found. Please click 'Verify University Email' first.")
-
-    if datetime.utcnow() > record.expires_at:
-        db.delete(record)
-        db.commit()
-        raise HTTPException(status_code=400, detail="Verification code has expired. Please request a new code.")
-
-    if record.attempts >= 8:
-        db.delete(record)
-        db.commit()
-        raise HTTPException(status_code=429, detail="Too many invalid attempts. Please request a new verification code.")
-
-    if not verify_password(user_in.verification_code.strip(), record.code_hash):
-        record.attempts += 1
-        db.commit()
-        raise HTTPException(status_code=400, detail="Invalid 6-digit verification code.")
-
-    # -------------------------------------------------------------------------
-    # REVERSE VERIFICATION CHECK (Fallback Only):
-    # Only enforced when the student specifically chose the reverse fallback path
-    # ("Didn't receive the email? Verify by sending from Outlook instead").
-    # In direct email flow, entering the valid 6-digit code received in their
-    # inbox already proves email ownership!
-    # -------------------------------------------------------------------------
-    if getattr(user_in, "is_reverse_fallback", False):
-        reverse_verified = _verify_reverse_email(user_in.email, user_in.verification_code)
-        if not reverse_verified:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=(
-                    f"We haven't detected an email from your university account at {TARGET_SYNC_EMAIL} yet. "
-                    "University outbound routing can take 15–30 seconds. "
-                    "Please ensure you sent the email from your exact student Outlook address, "
-                    "wait a few seconds, then tap 'I Sent the Email' again."
-                )
-            )
-
     if get_by_email(db, email=user_in.email):
         raise HTTPException(status_code=400, detail="A user with this university email already exists")
     if get_by_student_id(db, student_id=user_in.student_id):
         raise HTTPException(status_code=400, detail="A user with this 8-digit Student ID already exists")
-
-    db.delete(record)
-    db.commit()
 
     new_user = create_user(db, user_in=user_in)
     token = create_access_token(data={"sub": new_user.id, "student_id": new_user.student_id})

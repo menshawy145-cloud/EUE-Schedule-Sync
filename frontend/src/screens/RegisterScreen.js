@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   View,
   Text,
@@ -9,12 +9,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  Linking,
 } from 'react-native';
 import { AuthContext } from '../context/AuthContext';
-import { api } from '../services/api';
 import { colors, spacing } from '../styles/theme';
-import { ReverseVerificationActions } from '../components/ReverseVerificationActions';
 
 const UNIVERSITIES = [
   { id: 'uol', name: 'UoL', domain: 'uol.eue.edu.eg' },
@@ -32,41 +29,12 @@ export const RegisterScreen = ({ navigation }) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [showRegisterConfirmPassword, setShowRegisterConfirmPassword] = useState(false);
-
-  // Email Verification States
-  const [codeSent, setCodeSent] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const [enteredCode, setEnteredCode] = useState('');
-  const [verificationCode, setVerificationCode] = useState('');
-  const [showFallback, setShowFallback] = useState(false);
-  const [targetEmail, setTargetEmail] = useState('eueschedulesync@gmail.com');
-  const [emailSubject, setEmailSubject] = useState('');
-  const [emailBody, setEmailBody] = useState('');
-  const [mailtoUrl, setMailtoUrl] = useState('');
-  const [copiedField, setCopiedField] = useState('');
-  const [infoMessage, setInfoMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-
-  useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timer = setInterval(() => {
-      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [resendCooldown]);
 
   const buildValidatedEmail = () => {
     const rawEmail = emailInput.trim().toLowerCase();
     return rawEmail.includes('@') ? rawEmail : `${rawEmail}@${selectedUni.domain}`;
-  };
-
-  const copyText = (text, fieldName) => {
-    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(text);
-      setCopiedField(fieldName);
-      setTimeout(() => setCopiedField(''), 2000);
-    }
   };
 
   const validateFormFields = () => {
@@ -74,21 +42,26 @@ export const RegisterScreen = ({ navigation }) => {
     const trimmedId = studentId.trim();
     const rawEmail = emailInput.trim().toLowerCase();
 
-    if (!trimmedName || !trimmedId || !rawEmail || !password) {
+    if (!trimmedName || !trimmedId || !rawEmail || !password || !confirmPassword) {
       setErrorMessage('Please fill in all fields.');
       return false;
     }
 
+    if (trimmedName.length < 2 || trimmedName.length > 80) {
+      setErrorMessage('Full name must be between 2 and 80 characters.');
+      return false;
+    }
+
     if (!/^\d{8}$/.test(trimmedId)) {
-      setErrorMessage('Student ID must be an exact 8-digit number (e.g. 20241234).');
+      setErrorMessage('Student ID must be an exact 8-digit number (e.g. 26102546).');
       return false;
     }
 
     const fullEmail = buildValidatedEmail();
     const validDomains = ['uol.eue.edu.eg', 'uclan.eue.edu.eg', 'uel.eue.edu.eg'];
-    const emailDomain = fullEmail.split('@')[1];
-    if (!validDomains.includes(emailDomain)) {
-      setErrorMessage('Email must end with @uol.eue.edu.eg, @uclan.eue.edu.eg, or @uel.eue.edu.eg');
+    const emailParts = fullEmail.split('@');
+    if (emailParts.length !== 2 || !validDomains.includes(emailParts[1])) {
+      setErrorMessage('Email must belong to an EUE partner university (@uol.eue.edu.eg, @uclan.eue.edu.eg, or @uel.eue.edu.eg).');
       return false;
     }
 
@@ -105,45 +78,9 @@ export const RegisterScreen = ({ navigation }) => {
     return true;
   };
 
-  const handleSendVerificationCode = async () => {
-    setErrorMessage('');
-    setInfoMessage('');
-    if (!validateFormFields()) return;
-
-    const fullEmail = buildValidatedEmail();
-    try {
-      setLoading(true);
-      const res = await api.auth.sendVerificationCode({
-        email: fullEmail,
-        student_id: studentId.trim(),
-        full_name: fullName.trim(),
-      });
-      setCodeSent(true);
-      setVerificationCode(res.code || '');
-      setEnteredCode('');
-      setTargetEmail(res.target_email || 'eueschedulesync@gmail.com');
-      setEmailSubject(res.subject || `EUE Verify ${res.code}`);
-      setEmailBody(res.body || `Verify my EUE account: ${res.code}`);
-      setMailtoUrl(res.mailto || '');
-      setResendCooldown(60);
-      setInfoMessage(`✉️ Verification code sent directly to ${fullEmail}! Please check your Outlook inbox (and junk/spam folder) and enter the 6-digit code below.`);
-    } catch (err) {
-      setErrorMessage(err.message || 'Could not send verification code.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Direct flow: student enters the 6-digit code received in their email
-  const handleDirectVerifyAndRegister = async () => {
+  const handleCreateAccount = async () => {
     setErrorMessage('');
     if (!validateFormFields()) return;
-
-    const code = enteredCode.trim();
-    if (!code || !/^\d{6}$/.test(code)) {
-      setErrorMessage('Please enter the 6-digit verification code sent to your university email.');
-      return;
-    }
 
     const fullEmail = buildValidatedEmail();
     try {
@@ -152,40 +89,10 @@ export const RegisterScreen = ({ navigation }) => {
         fullEmail,
         studentId.trim(),
         fullName.trim(),
-        password,
-        code,
-        false // isReverseFallback = false
+        password
       );
     } catch (err) {
-      setErrorMessage(err.message || 'Verification failed. Please check your code or use Outlook verification below.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Fallback flow: student sends verification email from Outlook to eueschedulesync@gmail.com
-  const handleFallbackVerifyAndRegister = async () => {
-    setErrorMessage('');
-    if (!validateFormFields()) return;
-
-    if (!verificationCode || !verificationCode.trim()) {
-      setErrorMessage('Verification code is missing. Please click "Send 6-Digit Verification Code" first.');
-      return;
-    }
-
-    const fullEmail = buildValidatedEmail();
-    try {
-      setLoading(true);
-      await signup(
-        fullEmail,
-        studentId.trim(),
-        fullName.trim(),
-        password,
-        verificationCode.trim(),
-        true // isReverseFallback = true
-      );
-    } catch (err) {
-      setErrorMessage(err.message || 'Reverse verification failed. Make sure you dispatched the email from your Outlook.');
+      setErrorMessage(err.message || 'Registration failed. Please check your information.');
     } finally {
       setLoading(false);
     }
@@ -196,7 +103,7 @@ export const RegisterScreen = ({ navigation }) => {
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.header}>
           <Text style={styles.title}>EUE</Text>
-          <Text style={styles.subtitle}>European Universities in Egypt • Verified Student Signup</Text>
+          <Text style={styles.subtitle}>European Universities in Egypt • Student Registration</Text>
         </View>
 
         <View style={styles.formCard}>
@@ -206,22 +113,13 @@ export const RegisterScreen = ({ navigation }) => {
             </View>
           ) : null}
 
-          {infoMessage ? (
-            <View style={styles.infoBox}>
-              <Text style={styles.infoText}>{infoMessage}</Text>
-            </View>
-          ) : null}
-
           <Text style={styles.label}>Select Your EUE University</Text>
           <View style={styles.uniPillsRow}>
             {UNIVERSITIES.map((uni) => (
               <TouchableOpacity
                 key={uni.id}
                 style={[styles.uniPill, selectedUni.id === uni.id && styles.activeUniPill]}
-                onPress={() => {
-                  setSelectedUni(uni);
-                  setCodeSent(false);
-                }}
+                onPress={() => setSelectedUni(uni)}
               >
                 <Text style={[styles.uniPillText, selectedUni.id === uni.id && styles.activeUniPillText]}>
                   {uni.name} (@{uni.domain.split('.')[0]})
@@ -237,6 +135,7 @@ export const RegisterScreen = ({ navigation }) => {
             placeholderTextColor={colors.textSecondary}
             value={fullName}
             onChangeText={setFullName}
+            autoCapitalize="words"
           />
 
           <Text style={styles.label}>Student ID (Exact 8 Digits)</Text>
@@ -257,11 +156,9 @@ export const RegisterScreen = ({ navigation }) => {
               placeholder="username"
               placeholderTextColor={colors.textSecondary}
               value={emailInput}
-              onChangeText={(v) => {
-                setEmailInput(v);
-                setCodeSent(false);
-              }}
+              onChangeText={setEmailInput}
               autoCapitalize="none"
+              keyboardType="email-address"
             />
             {!emailInput.includes('@') && (
               <View style={styles.domainBadge}>
@@ -310,87 +207,13 @@ export const RegisterScreen = ({ navigation }) => {
             </TouchableOpacity>
           </View>
 
-          {!codeSent ? (
-            <TouchableOpacity style={styles.sendCodeBtn} onPress={handleSendVerificationCode} disabled={loading}>
-              {loading ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text style={styles.registerBtnText}>✉️ Send 6-Digit Verification Code</Text>
-              )}
-            </TouchableOpacity>
-          ) : (
-            <View style={styles.verificationSection}>
-              <View style={styles.stepBadge}>
-                <Text style={styles.stepBadgeText}>ENTER 6-DIGIT CODE SENT TO YOUR EMAIL</Text>
-              </View>
-
-              <View style={styles.barracudaNoticeBox}>
-                <Text style={styles.barracudaNoticeTitle}>📬 Important: Check Junk Email & "Other" Tab</Text>
-                <Text style={styles.barracudaNoticeText}>
-                  EUE university spam filters (Barracuda) frequently route external verification codes into your <Text style={{fontWeight: '700'}}>Junk Email</Text> folder or Outlook's <Text style={{fontWeight: '700'}}>"Other"</Text> tab. Please look there if your Focused inbox is empty!
-                </Text>
-              </View>
-
-              <Text style={styles.stepDesc}>
-                Enter the 6-digit verification code sent to {buildValidatedEmail()}:
-              </Text>
-
-              <TextInput
-                style={[styles.input, styles.codeInput]}
-                placeholder="123456"
-                placeholderTextColor={colors.textSecondary}
-                value={enteredCode}
-                onChangeText={setEnteredCode}
-                keyboardType="numeric"
-                maxLength={6}
-                autoFocus
-              />
-
-              <TouchableOpacity style={styles.registerBtn} onPress={handleDirectVerifyAndRegister} disabled={loading}>
-                {loading ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={styles.registerBtnText}>🚀 Verify & Create My Account</Text>
-                )}
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={handleSendVerificationCode}
-                style={[styles.resendBtn, resendCooldown > 0 && { opacity: 0.6 }]}
-                disabled={loading || resendCooldown > 0}
-              >
-                <Text style={styles.resendText}>
-                  {resendCooldown > 0 ? `⏳ Wait ${resendCooldown}s to Resend Code` : '🔄 Resend Code to University Email'}
-                </Text>
-              </TouchableOpacity>
-
-              {/* Secondary Fallback: Verify by sending from Outlook */}
-              <View style={styles.fallbackToggleContainer}>
-                <TouchableOpacity
-                  style={styles.fallbackToggleBtn}
-                  onPress={() => setShowFallback(!showFallback)}
-                >
-                  <Text style={styles.fallbackToggleBtnText}>
-                    {showFallback ? '▲ Hide Outlook Fallback' : "✉️ Didn't receive the email? Verify by sending from Outlook instead ▾"}
-                  </Text>
-                </TouchableOpacity>
-
-                {showFallback && (
-                  <ReverseVerificationActions
-                    code={verificationCode}
-                    targetEmail={targetEmail}
-                    subject={emailSubject}
-                    body={emailBody}
-                    mailtoUrl={mailtoUrl}
-                    loading={loading}
-                    onVerify={handleFallbackVerifyAndRegister}
-                    actionLabel="📨 I Sent the Email — Verify & Register"
-                    errorMessage={errorMessage}
-                  />
-                )}
-              </View>
-            </View>
-          )}
+          <TouchableOpacity style={styles.createAccountBtn} onPress={handleCreateAccount} disabled={loading}>
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.createAccountBtnText}>🚀 Create Account</Text>
+            )}
+          </TouchableOpacity>
 
           <TouchableOpacity onPress={() => navigation.navigate('Login')} style={styles.switchAuth}>
             <Text style={styles.switchText}>
@@ -407,7 +230,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.primary },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: spacing.lg },
   header: { alignItems: 'center', marginBottom: spacing.md },
-  title: { fontSize: 26, fontWeight: '800', color: '#fff', textAlign: 'center' },
+  title: { fontSize: 28, fontWeight: '800', color: '#fff', textAlign: 'center' },
   subtitle: { fontSize: 13, color: '#A0AEC0', textAlign: 'center', marginTop: 4 },
   formCard: {
     backgroundColor: colors.card,
@@ -427,15 +250,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   errorText: { color: '#B91C1C', fontSize: 13, fontWeight: '600', textAlign: 'center' },
-  infoBox: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#10B981',
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: spacing.md,
-  },
-  infoText: { color: '#047857', fontSize: 13, fontWeight: '500', textAlign: 'center' },
   label: {
     fontSize: 13,
     fontWeight: '700',
@@ -483,46 +297,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     minHeight: 44,
   },
-  passwordInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F7FAFC',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 8,
-    minHeight: 44,
-  },
-  passwordInput: {
-    flex: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 16,
-    color: colors.text,
-  },
-  passwordToggleBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    minHeight: 42,
-  },
-  passwordToggleText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.accent,
-  },
-  codeInput: {
-    backgroundColor: '#FFFFFF',
-    borderColor: colors.primary,
-    borderWidth: 2,
-    fontSize: 24,
-    fontWeight: '800',
-    letterSpacing: 6,
-    textAlign: 'center',
-    color: colors.primary,
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    marginVertical: 10,
-  },
   emailInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -551,7 +325,35 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#4A5568',
   },
-  sendCodeBtn: {
+  passwordInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F7FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 8,
+    minHeight: 44,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: colors.text,
+  },
+  passwordToggleBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minHeight: 42,
+  },
+  passwordToggleText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.accent,
+  },
+  createAccountBtn: {
     backgroundColor: colors.accent,
     borderRadius: 8,
     paddingVertical: 14,
@@ -560,150 +362,10 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     minHeight: 46,
   },
-  registerBtnText: {
+  createAccountBtnText: {
     color: '#fff',
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
-  },
-  verificationSection: {
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
-  },
-  fallbackToggleContainer: {
-    marginTop: spacing.md,
-    paddingTop: spacing.xs,
-  },
-  fallbackToggleBtn: {
-    backgroundColor: '#F1F5F9',
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  fallbackToggleBtnText: {
-    color: '#1E3A8A',
-    fontSize: 13,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  stepBadge: {
-    backgroundColor: '#1a2b49',
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: 6,
-    alignSelf: 'flex-start',
-    marginBottom: 6,
-  },
-  stepBadgeText: {
-    color: '#fff',
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  stepDesc: {
-    fontSize: 13,
-    color: '#4A5568',
-    marginBottom: spacing.sm,
-    lineHeight: 18,
-  },
-  openOutlookBtn: {
-    backgroundColor: '#0078D4', // Outlook Blue
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: spacing.sm,
-    minHeight: 46,
-  },
-  openOutlookBtnText: {
-    color: '#fff',
-    fontSize: 15,
-    fontWeight: '800',
-  },
-  fallbackBox: {
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 8,
-    padding: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  fallbackTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#64748B',
-    marginBottom: 6,
-  },
-  fallbackRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 3,
-  },
-  fallbackLabel: {
-    width: 60,
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#334155',
-  },
-  fallbackVal: {
-    flex: 1,
-    fontSize: 12,
-    color: '#0F172A',
-    fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-    fontWeight: '600',
-  },
-  copyBtn: {
-    backgroundColor: '#E2E8F0',
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 4,
-  },
-  copyBtnText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#334155',
-  },
-  registerBtn: {
-    backgroundColor: '#10B981', // Emerald green
-    borderRadius: 8,
-    paddingVertical: 14,
-    alignItems: 'center',
-    marginTop: spacing.xs,
-  },
-  resendBtn: {
-    alignItems: 'center',
-    marginTop: spacing.sm,
-    paddingVertical: 6,
-  },
-  resendText: {
-    color: colors.textSecondary,
-    fontSize: 12,
-    textDecorationLine: 'underline',
-  },
-  barracudaNoticeBox: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 10,
-    marginVertical: spacing.xs,
-  },
-  barracudaNoticeTitle: {
-    color: '#92400E',
-    fontSize: 13,
-    fontWeight: '700',
-    marginBottom: 4,
-  },
-  barracudaNoticeText: {
-    color: '#78350F',
-    fontSize: 12,
-    lineHeight: 16,
   },
   switchAuth: {
     alignItems: 'center',

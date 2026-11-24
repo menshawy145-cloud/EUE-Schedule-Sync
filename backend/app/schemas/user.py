@@ -10,6 +10,21 @@ class UserBase(BaseModel):
     full_name: str
     student_id: str
 
+    @validator("email")
+    def validate_university_domain(cls, v):
+        domain = v.split("@")[-1].lower()
+        allowed = [d.lower() for d in settings.ALLOWED_EMAIL_DOMAINS]
+        if settings.ENFORCE_UNIVERSITY_DOMAIN and domain not in allowed:
+            raise ValueError("Email must belong to an EUE partner university (@uol.eue.edu.eg, @uclan.eue.edu.eg, or @uel.eue.edu.eg)")
+        return v.lower()
+
+    @validator("student_id")
+    def validate_student_id(cls, v):
+        cleaned = v.strip()
+        if not re.match(r"^\d{8}$", cleaned):
+            raise ValueError("Student ID must be an exact 8-digit number (e.g. 20241234)")
+        return cleaned
+
 class VerificationCodeRequest(BaseModel):
     email: EmailStr
     student_id: str
@@ -51,8 +66,6 @@ class VerificationCodeRequest(BaseModel):
 
 class UserCreate(UserBase):
     password: str
-    verification_code: str
-    is_reverse_fallback: Optional[bool] = False
     honeypot: Optional[str] = ""  # Item #12: Bot honeypot trap
 
     class Config:
@@ -93,13 +106,6 @@ class UserCreate(UserBase):
         if len(v) < 6 or len(v) > 128:
             raise ValueError("Password must be between 6 and 128 characters long")
         return v
-
-    @validator("verification_code")
-    def validate_code(cls, v):
-        cleaned = v.strip()
-        if not re.match(r"^\d{6}$", cleaned):
-            raise ValueError("Verification code must be a 6-digit number")
-        return cleaned
 
 class UserLogin(BaseModel):
     email: EmailStr
