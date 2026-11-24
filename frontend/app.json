@@ -2,6 +2,7 @@
   "expo": {
     "name": "EUE",
     "slug": "eue",
+    "scheme": "eue",
     "version": "3.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",

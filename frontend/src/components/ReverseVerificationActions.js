@@ -44,18 +44,18 @@ export const ReverseVerificationActions = ({
 }) => {
   const [copyFeedback, setCopyFeedback] = useState('');
   const [hasOpenedCompose, setHasOpenedCompose] = useState(false);
-  const [pollCountdown, setPollCountdown] = useState(0);
-  const pollTimerRef = useRef(null);
+  const [verifyCooldown, setVerifyCooldown] = useState(0);
+  const cooldownTimerRef = useRef(null);
 
   const codeValid = isValidVerificationCode(code);
   const outlookUrl = codeValid
     ? buildOutlookComposeUrl({ to: targetEmail, subject, body, code })
     : null;
 
-  // Cleanup polling timer on unmount
+  // Cleanup cooldown timer on unmount
   useEffect(() => {
     return () => {
-      if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+      if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
     };
   }, []);
 
@@ -64,45 +64,42 @@ export const ReverseVerificationActions = ({
     setHasOpenedCompose(true);
 
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
-      // Using window.open with noopener,noreferrer prevents leaking the app URL via Referer
       window.open(outlookUrl, '_blank', 'noopener,noreferrer');
     } else {
       Linking.openURL(outlookUrl).catch(() => {
         if (mailtoUrl) Linking.openURL(mailtoUrl);
       });
     }
-
-    // Start a 60-second automatic polling sequence with 5-second intervals
-    startAutoPolling();
   };
 
-  const startAutoPolling = () => {
-    if (pollTimerRef.current) clearInterval(pollTimerRef.current);
-    setPollCountdown(60);
+  const handleOpenMailApp = () => {
+    setHasOpenedCompose(true);
+    if (mailtoUrl) {
+      Linking.openURL(mailtoUrl).catch(() => {});
+    }
+  };
 
-    let remaining = 60;
-    pollTimerRef.current = setInterval(async () => {
-      remaining -= 5;
-      setPollCountdown(Math.max(0, remaining));
-
-      // Trigger auto-check every 5 seconds if not already loading
-      if (typeof onVerify === 'function' && !loading) {
-        try {
-          const success = await onVerify();
-          if (success) {
-            clearInterval(pollTimerRef.current);
-            setPollCountdown(0);
-          }
-        } catch {
-          // Keep polling until timeout
-        }
+  const handleOpenEueApp = () => {
+    Linking.openURL('eue://login').catch(() => {
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.location.href = '/';
       }
+    });
+  };
 
-      if (remaining <= 0) {
-        clearInterval(pollTimerRef.current);
-        setPollCountdown(0);
-      }
-    }, 5000);
+  const handleVerifyPress = async () => {
+    if (loading || verifyCooldown > 0) return;
+    if (typeof onVerify === 'function') {
+      setVerifyCooldown(10);
+      let count = 10;
+      if (cooldownTimerRef.current) clearInterval(cooldownTimerRef.current);
+      cooldownTimerRef.current = setInterval(() => {
+        count -= 1;
+        setVerifyCooldown(Math.max(0, count));
+        if (count <= 0) clearInterval(cooldownTimerRef.current);
+      }, 1000);
+      await onVerify();
+    }
   };
 
   const handleCopy = async () => {
@@ -175,12 +172,27 @@ export const ReverseVerificationActions = ({
           onPress={handleOpenOutlook}
           accessible={true}
           accessibilityRole="button"
-          accessibilityLabel="Open Outlook in a new tab with the email already filled in"
+          accessibilityLabel="Open Outlook Web in a new tab with the email already filled in"
         >
           <Text style={styles.primaryOutlookBtnText}>
-            ✉️ Verify by sending from EUE Outlook
+            🌐 Open Outlook on Web
           </Text>
         </TouchableOpacity>
+
+        {/* Open in Outlook Mobile / Native Mail App */}
+        {mailtoUrl ? (
+          <TouchableOpacity
+            style={styles.openMailAppBtn}
+            onPress={handleOpenMailApp}
+            accessible={true}
+            accessibilityRole="button"
+            accessibilityLabel="Open native Outlook app or default email app"
+          >
+            <Text style={styles.openMailAppBtnText}>
+              📱 Open in Outlook / Mail App
+            </Text>
+          </TouchableOpacity>
+        ) : null}
 
         {/* Copy Email & Code Button */}
         <TouchableOpacity
@@ -191,6 +203,17 @@ export const ReverseVerificationActions = ({
           accessibilityLabel="Copy target email address and verification code to clipboard"
         >
           <Text style={styles.copyBtnText}>📋 Copy Email & Code</Text>
+        </TouchableOpacity>
+
+        {/* Quick Open EUE App Button for Mobile Users */}
+        <TouchableOpacity
+          style={styles.openEueAppBtn}
+          onPress={handleOpenEueApp}
+          accessible={true}
+          accessibilityRole="button"
+          accessibilityLabel="Open the installed EUE app"
+        >
+          <Text style={styles.openEueAppBtnText}>🚀 Open in EUE App</Text>
         </TouchableOpacity>
       </View>
 
@@ -203,19 +226,6 @@ export const ReverseVerificationActions = ({
         >
           <Text style={styles.copyFeedbackText}>{copyFeedback}</Text>
         </View>
-      ) : null}
-
-      {/* Secondary Mailto Link (Isolated & easy to remove) */}
-      {mailtoUrl ? (
-        <TouchableOpacity
-          style={styles.secondaryMailtoLink}
-          onPress={handleOpenMailto}
-          accessible={true}
-          accessibilityRole="link"
-          accessibilityLabel="Use default phone or desktop email app instead"
-        >
-          <Text style={styles.secondaryMailtoText}>Use my email app instead</Text>
-        </TouchableOpacity>
       ) : null}
 
       {/* Selectable Details Card (Always displayed so students can copy by hand) */}
@@ -253,13 +263,11 @@ export const ReverseVerificationActions = ({
       {hasOpenedCompose && (
         <View style={styles.statusBox}>
           <Text style={styles.statusBoxText}>
-            ℹ️ After you press <Text style={{ fontWeight: '700' }}>Send</Text> in Outlook, return here and tap below:
+            ℹ️ <Text style={{ fontWeight: '700' }}>Step 1:</Text> Send the email from your exact university Outlook address.
           </Text>
-          {pollCountdown > 0 && (
-            <Text style={styles.pollText}>
-              🔄 Checking for your email automatically ({pollCountdown}s remaining)...
-            </Text>
-          )}
+          <Text style={[styles.statusBoxText, { marginTop: 4 }]}>
+            ℹ️ <Text style={{ fontWeight: '700' }}>Step 2:</Text> University outbound routing takes 15–30 seconds. Return here (or open the EUE App) and tap below:
+          </Text>
         </View>
       )}
 
@@ -271,15 +279,17 @@ export const ReverseVerificationActions = ({
 
       {/* Verification Submit Button */}
       <TouchableOpacity
-        style={[styles.verifySubmitBtn, loading && styles.btnDisabled]}
-        onPress={() => onVerify && onVerify()}
-        disabled={loading}
+        style={[styles.verifySubmitBtn, (loading || verifyCooldown > 0) && styles.btnDisabled]}
+        onPress={handleVerifyPress}
+        disabled={loading || verifyCooldown > 0}
         accessible={true}
         accessibilityRole="button"
         accessibilityLabel={actionLabel}
       >
         {loading ? (
           <ActivityIndicator color="#fff" size="small" />
+        ) : verifyCooldown > 0 ? (
+          <Text style={styles.verifySubmitBtnText}>⏳ Please wait {verifyCooldown}s before checking again...</Text>
         ) : (
           <Text style={styles.verifySubmitBtnText}>{actionLabel}</Text>
         )}
@@ -341,6 +351,36 @@ const styles = StyleSheet.create({
   copyBtnText: {
     color: '#1E293B',
     fontSize: 15,
+    fontWeight: '600',
+  },
+  openMailAppBtn: {
+    backgroundColor: '#0284C7',
+    borderRadius: 8,
+    minHeight: 44,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  openMailAppBtnText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  openEueAppBtn: {
+    backgroundColor: '#F1F5F9',
+    borderColor: '#CBD5E1',
+    borderWidth: 1,
+    borderRadius: 8,
+    minHeight: 40,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  openEueAppBtnText: {
+    color: '#334155',
+    fontSize: 14,
     fontWeight: '600',
   },
   copyFeedbackBanner: {
